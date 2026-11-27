@@ -1,0 +1,44 @@
+# Portafolio de Laboratorios de Redes (Multi-Vendor)
+
+Laboratorios prácticos de redes construidos con **Cisco IOS**, **MikroTik RouterOS** y **Linux**, orientados a escenarios de entornos de producción y a la preparación de las certificaciones **CCNA** y **MTCNA**.
+
+Cada laboratorio incluye topología, plan de direccionamiento, configuraciones por equipo, pruebas de verificación y análisis de tráfico con Wireshark.
+
+---
+
+## Progreso
+
+| Bloque | Tema | Contenido | Estado |
+|:------:|------|-----------|:------:|
+| 0 | [Infraestructura](bloque-0-infraestructura/README.md) | KVM/QEMU, GNS3 nativo, Wireshark, MikroTik CHR, Cisco vIOS-L2 | ✅ Completado |
+| 1 | Capa 2 y Switching | Subnetting, VLANs, 802.1Q, STP, EtherChannel | ⏳ Pendiente |
+| 2 | Capa 3 y Routing | Estático, Router-on-a-Stick, OSPF, BGP (intro) | ⏳ Pendiente |
+| 3 | Servicios y Seguridad | DHCP, DNS, NAT/PAT, ACLs, SSH, Hardening | ⏳ Pendiente |
+| 4 | Interoperabilidad Multi-Vendor | Cisco + MikroTik + Linux | ⏳ Pendiente |
+| 5 | NetDevOps y Automatización | Python/Netmiko, backups, validación | ⏳ Pendiente |
+| 6 | Troubleshooting y Simulacros | Resolución de fallas y simulacros de certificación | ⏳ Pendiente |
+
+---
+
+## Estructura del repositorio
+
+```text
+.
+├── README.md
+├── templates/
+│   └── plantilla-lab.md          # Plantilla base para cada laboratorio
+└── bloque-0-infraestructura/
+    └── README.md                 # Entorno de laboratorio validado
+```
+
+## Stack tecnológico
+
+- **Emulación:** GNS3 (nativo) sobre KVM/QEMU
+- **Vendors:** Cisco vIOS-L2, MikroTik CHR (RouterOS v7), Linux
+- **Análisis:** Wireshark
+- **Automatización:** Python, Netmiko
+
+## Metodología
+
+Todos los laboratorios siguen la [plantilla estándar](templates/plantilla-lab.md):
+Objetivo → Topología → Direccionamiento → Configuración → Verificación → Análisis → Lecciones aprendidas.

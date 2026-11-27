@@ -1,0 +1,58 @@
+# ==========================================
+# Imágenes de máquinas virtuales / firmware
+# ==========================================
+*.qcow2
+*.vmdk
+*.img
+*.bin
+*.iso
+*.vdi
+*.ova
+
+# ==========================================
+# Capturas de tráfico pesadas
+# ==========================================
+*.pcapng
+# Nota: los .pcap pequeños y recortados sí se versionan como evidencia.
+
+# ==========================================
+# GNS3 (temporales y artefactos de ejecución)
+# ==========================================
+*.gns3.backup
+*.gns3~
+project-files/
+**/project-files/
+*.gns3project
+.gns3_*
+*.lock
+*.log
+*.pid
+nvram
+*.nvram
+vlan.dat
+
+# ==========================================
+# Sistema operativo / editores
+# ==========================================
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+*.swp
+*.swo
+*.tmp
+*.bak
+.Trash-*/
+.directory
+.vscode/
+.idea/
+
+# ==========================================
+# Python (Bloque 5 - NetDevOps)
+# ==========================================
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+*.env
