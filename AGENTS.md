@@ -73,7 +73,7 @@ bloque-1-capa2/
 | Fase | Nombre | Responsable | Entregable |
 |:----:|--------|-------------|------------|
 | 1 | **Especificación** | Agente + estudiante | `spec.md` (desde [`templates/plantilla-spec.md`](templates/plantilla-spec.md)) |
-| 2 | **Aprovisionamiento** | Agente (vía MCP de GNS3) | Proyecto GNS3 con nodos desplegados y cableados |
+| 2 | **Aprovisionamiento** | **Estudiante** (montaje manual en GNS3) | Proyecto GNS3 con nodos desplegados y cableados según `spec.md` |
 | 3 | **Implementación manual** | **Estudiante** | Equipos configurados por CLI y validados con Wireshark |
 | 4 | **Auditoría** | Agente (solo lectura) | Informe de cumplimiento contra los criterios de aceptación |
 | 5 | **Modo Chaos** *(opcional)* | Agente inyecta / estudiante repara | Falla diagnosticada y documentada |
@@ -83,7 +83,12 @@ bloque-1-capa2/
 Contrato del laboratorio: objetivo, requisitos de negocio, tabla de direccionamiento IP, restricciones de seguridad, criterios de aceptación verificables y presupuesto de RAM. **No se avanza a la Fase 2 sin un `spec.md` aprobado por el estudiante.**
 
 #### Fase 2 — Aprovisionamiento
-Si el MCP de GNS3 está conectado, el agente crea el proyecto, despliega los nodos y cablea la topología exactamente según `spec.md`. **No configura los equipos.** Si el MCP no está disponible, el agente entrega la lista de nodos y conexiones para que el estudiante la monte a mano.
+Entorno actual: **GNS3 2.2.61 sin servidor MCP**.
+
+- El estudiante **monta la topología manualmente** en GNS3 (proyecto, nodos y cableado) siguiendo las tablas de equipos y cableado del `spec.md`.
+- El agente puede consultar la **API REST v2** en `http://localhost:3080/v2/` **solo en modo lectura** (peticiones `GET`) para verificar proyectos, nodos, enlaces o templates. Ejemplos: `GET /v2/version`, `GET /v2/projects`, `GET /v2/templates`, `GET /v2/projects/{project_id}/nodes`, `GET /v2/projects/{project_id}/links`.
+- **Prohibido** usar métodos que modifiquen el estado (`POST`, `PUT`, `DELETE`) contra la API, salvo petición explícita del estudiante.
+- El agente **no configura los equipos**.
 
 #### Fase 3 — Implementación manual
 El estudiante configura todos los equipos por CLI. El agente puede explicar conceptos, aclarar dudas y dar pistas graduales, **sin entregar los comandos de la solución**.
@@ -112,7 +117,7 @@ Documentación final con salidas reales, diagramas Mermaid, análisis de Wiresha
 
 ### ✅ PERMITIDO
 
-- Crear y cablear topologías vía MCP de GNS3 (Fase 2).
+- Consultar la API REST v2 de GNS3 (`http://localhost:3080/v2/`) en modo solo lectura para verificar proyectos, nodos, enlaces y templates (Fase 2).
 - Redactar y refinar `spec.md` junto al estudiante (Fase 1).
 - Validar criterios de aceptación con comandos de **solo lectura** (`show ...` en Cisco, `print` en MikroTik) (Fase 4).
 - Generar diagramas Mermaid.
