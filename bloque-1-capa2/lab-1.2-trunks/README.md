@@ -110,6 +110,7 @@ interface GigabitEthernet0/0
  switchport mode access
  media-type rj45
  negotiation auto
+ spanning-tree portfast
 !
 interface GigabitEthernet0/1
  switchport trunk encapsulation dot1q
@@ -123,6 +124,7 @@ interface GigabitEthernet0/2
  switchport mode access
  media-type rj45
  negotiation auto
+ spanning-tree portfast
 !
 interface GigabitEthernet0/3
  shutdown
@@ -280,6 +282,15 @@ Negotiation of Trunking: Off
 ```
 
 `switchport mode access` está presente en Gi0/0 y Gi0/2 en el `running-config` y en el `startup-config` de ambos switches. La conectividad intra-VLAN (PC1 → PC2, PC3 → PC4) siguió funcionando después del cambio.
+
+**Cómo se aplicó:** `switchport mode access` por sí solo no llegó a aplicarse. El cambio se logró con la macro `switchport host`, que en el `running-config` se expande en `switchport mode access` + `spanning-tree portfast` (y saca el puerto de cualquier EtherChannel). Por eso los puertos de acceso también tienen PortFast:
+
+```text
+SW-CORE-01# show spanning-tree interface GigabitEthernet0/0 portfast
+VLAN0010            enabled
+```
+
+> PortFast es correcto aquí porque Gi0/0 y Gi0/2 conectan hosts finales (VPCS). No debe aplicarse en puertos hacia otros switches.
 
 ---
 
