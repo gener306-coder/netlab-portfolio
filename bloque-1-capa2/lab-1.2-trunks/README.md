@@ -107,6 +107,7 @@ vlan 200,300
 !
 interface GigabitEthernet0/0
  switchport access vlan 10
+ switchport mode access
  media-type rj45
  negotiation auto
 !
@@ -119,6 +120,7 @@ interface GigabitEthernet0/1
 !
 interface GigabitEthernet0/2
  switchport access vlan 20
+ switchport mode access
  media-type rj45
  negotiation auto
 !
@@ -263,16 +265,21 @@ Gi1/3                        disabled     1            auto   auto unknown
 
 `shutdown` está presente en Gi0/3 y Gi1/0–Gi1/3 tanto en el `running-config` como en el `startup-config` de ambos switches, así que la configuración está guardada.
 
-#### Observación de la auditoría (fuera de los criterios del spec)
+#### Mejora fuera del spec: modo de acceso fijo
+
+**Primeras auditorías:** Gi0/0 y Gi0/2 de ambos switches estaban en `Administrative Mode: dynamic desirable`. Funcionaban como acceso porque la VPCS no negocia DTP, pero si se conectara otro switch podían formar un trunk.
+
+**Re-auditoría (2026-11-27): corregido.** La salida es idéntica en Gi0/0 y Gi0/2 de ambos switches:
 
 ```text
 SW-CORE-01# show interfaces GigabitEthernet0/0 switchport
 Name: Gi0/0
-Administrative Mode: dynamic desirable
+Administrative Mode: static access
 Operational Mode: static access
+Negotiation of Trunking: Off
 ```
 
-En la re-auditoría, Gi0/0 y Gi0/2 de **ambos** switches seguían con modo administrativo `dynamic desirable`, y ni el `running-config` ni el `startup-config` contienen `switchport mode access`. Los puertos funcionan como `static access` porque la VPCS no negocia DTP, pero si se conectara otro switch podrían formar un trunk. **Pendiente como mejora** (no es un criterio de aceptación del spec).
+`switchport mode access` está presente en Gi0/0 y Gi0/2 en el `running-config` y en el `startup-config` de ambos switches. La conectividad intra-VLAN (PC1 → PC2, PC3 → PC4) siguió funcionando después del cambio.
 
 ---
 
