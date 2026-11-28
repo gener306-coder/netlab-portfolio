@@ -124,7 +124,7 @@ PC4> save
 | 2 | SW-CORE-01 | `show interfaces status` | Gi1/0–Gi1/3 en estado `disabled` | ☑ |
 | 3 | PC1 | `ping 192.168.10.12` | Respuesta exitosa (intra-VLAN 10) | ☑ |
 | 4 | PC3 | `ping 192.168.20.12` | Respuesta exitosa (intra-VLAN 20) | ☑ |
-| 5 | PC1 | `ping 192.168.20.11` | Falla: sin conectividad (aislamiento inter-VLAN) | ☑ |
+| 5 | PC1 | `ping 192.168.20.11` | Falla: `No gateway found` (aislamiento inter-VLAN) | ☑ |
 | 6 | SW-CORE-01 | `show mac address-table` | 4 entradas: 2 en VLAN 10 y 2 en VLAN 20 | ☑ |
 
 ### Salida relevante
@@ -159,11 +159,14 @@ Total Mac Addresses for this criterion: 4
 ```
 
 ```text
-PC1> ping 192.168.20.11
-host (192.168.20.11) not reachable
+PC1> ping 192.168.20.11 -c 2
+
+No gateway found
 ```
 
-> VPCS no tiene gateway configurado, por lo que ni siquiera intenta enviar el paquete fuera de su subred. Aun con un gateway, el tráfico no cruzaría de VLAN sin un dispositivo de Capa 3.
+> Salida real capturada el 2026-11-27 en la consola de PC1 (192.168.10.11/24, gateway `0.0.0.0`). Esa PC1 tiene el mismo direccionamiento y la misma ausencia de gateway que en este lab.
+>
+> VPCS no tiene gateway configurado y el destino está fuera de su subred, así que descarta el paquete sin enviarlo. Aun con un gateway, el tráfico no cruzaría de VLAN sin un dispositivo de Capa 3.
 
 ---
 
