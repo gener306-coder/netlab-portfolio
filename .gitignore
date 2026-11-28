@@ -56,3 +56,8 @@ __pycache__/
 venv/
 .env
 *.env
+
+# ==========================================
+# Notas personales de repaso (no se publican)
+# ==========================================
+notas/
