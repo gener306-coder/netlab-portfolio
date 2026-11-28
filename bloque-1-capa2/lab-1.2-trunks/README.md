@@ -20,6 +20,7 @@ Extender las VLAN 10 (VENTAS) y 20 (SISTEMAS) a un segundo piso usando **un úni
 - [x] Conectividad intra-VLAN entre pisos
 - [x] Aislamiento inter-VLAN intacto
 - [x] Etiqueta 802.1Q verificada con Wireshark
+- [x] Puertos sin uso apagados en ambos switches (RS-02) — corregido tras la primera auditoría
 
 ---
 
@@ -80,23 +81,76 @@ graph LR
 
 ## 4. Configuración Clave
 
-> **[PENDIENTE]** Pegar los extractos reales de `show running-config` de cada switch (VLANs, puertos de acceso, trunk `Gi0/1` y puertos apagados).
+Extractos reales de `show running-config` (2026-11-27). La configuración de VLANs e interfaces es **idéntica en ambos switches**: solo cambia el `hostname`.
 
 ### 4.1 SW-CORE-01 — Cisco vIOS-L2
 
 ```cisco
-[PENDIENTE]
+hostname SW-CORE-01
+!
+vtp domain CISCO-vIOS
+vtp mode transparent
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+!
+vlan 10
+ name VENTAS
+!
+vlan 20
+ name SISTEMAS
+!
+vlan 100
+ name VLAN100
+!
+vlan 200,300
+!
+interface GigabitEthernet0/0
+ switchport access vlan 10
+ media-type rj45
+ negotiation auto
+!
+interface GigabitEthernet0/1
+ switchport trunk encapsulation dot1q
+ switchport trunk allowed vlan 10,20
+ switchport mode trunk
+ media-type rj45
+ negotiation auto
+!
+interface GigabitEthernet0/2
+ switchport access vlan 20
+ media-type rj45
+ negotiation auto
+!
+interface GigabitEthernet0/3
+ shutdown
+ media-type rj45
+ negotiation auto
+!
+interface GigabitEthernet1/0
+ shutdown
+ media-type rj45
+ negotiation auto
+! (Gi1/1 – Gi1/3 iguales a Gi1/0)
 ```
 
 ### 4.2 SW-ACCESO-01 — Cisco vIOS-L2
 
 ```cisco
-[PENDIENTE]
+hostname SW-ACCESO-01
+! Bloques vtp, spanning-tree, vlan e interface idénticos a SW-CORE-01
 ```
 
 ### 4.3 PC1 – PC4 — VPCS
 
-Direccionamiento según la tabla de la sección 3, sin gateway.
+| Equipo | `show ip` → IP/MASK | MAC |
+|--------|---------------------|-----|
+| PC1 | 192.168.10.11/24 | 00:50:79:66:68:00 |
+| PC2 | 192.168.10.12/24 | 00:50:79:66:68:01 |
+| PC3 | 192.168.20.11/24 | 00:50:79:66:68:02 |
+| PC4 | 192.168.20.12/24 | 00:50:79:66:68:03 |
+
+Gateway `0.0.0.0` en las cuatro (sin gateway, como exige el spec).
 
 ---
 
@@ -108,12 +162,12 @@ Auditoría contra los criterios de aceptación del [`spec.md`](spec.md):
 |----|--------|---------|--------------------|-----------|:-:|
 | CA-01a | PC1 | `ping 192.168.10.12` | Respuesta de PC2 (VLAN 10 por el trunk) | Exitoso | ☑ |
 | CA-01b | PC3 | `ping 192.168.20.12` | Respuesta de PC4 (VLAN 20 por el trunk) | Exitoso | ☑ |
-| CA-02 | PC1 | `ping 192.168.20.11` | Sin respuesta de PC3 | Falla (aislamiento intacto) | ☑ |
+| CA-02 | PC1 | `ping 192.168.20.11` | Sin respuesta de PC3 | `No gateway found` (aislamiento intacto) | ☑ |
 | CA-03a | SW-CORE-01 | `show interfaces trunk` | Gi0/1 · `802.1q` · `trunking` · VLAN `10,20` | Cumple (ver salida) | ☑ |
-| CA-03b | SW-ACCESO-01 | `show interfaces trunk` | Gi0/1 · `802.1q` · `trunking` · VLAN `10,20` | **[PENDIENTE]** salida real | ☐ |
-| CA-04a | SW-CORE-01 | `show interfaces status` | Gi0/3, Gi1/0–Gi1/3 en `disabled` | **[PENDIENTE]** salida real | ☐ |
-| CA-04b | SW-ACCESO-01 | `show interfaces status` | Gi0/3, Gi1/0–Gi1/3 en `disabled` | **[PENDIENTE]** salida real | ☐ |
-| CA-05 | Wireshark | Filtro `icmp && vlan` | `802.1Q Virtual LAN` con VID 10 y VID 20 | VID 10 confirmado · VID 20 **[PENDIENTE]** | ◐ |
+| CA-03b | SW-ACCESO-01 | `show interfaces trunk` | Gi0/1 · `802.1q` · `trunking` · VLAN `10,20` | Cumple (ver salida) | ☑ |
+| CA-04a | SW-CORE-01 | `show interfaces status` | Gi0/3, Gi1/0–Gi1/3 en `disabled` | Cumple (re-auditoría) | ☑ |
+| CA-04b | SW-ACCESO-01 | `show interfaces status` | Gi0/3, Gi1/0–Gi1/3 en `disabled` | Cumple (re-auditoría) | ☑ |
+| CA-05 | Wireshark | Filtro `icmp && vlan` | `802.1Q Virtual LAN` con VID 10 y VID 20 | VID 10 y VID 20 confirmados por el estudiante | ☑ |
 
 ### Salida relevante
 
@@ -146,9 +200,79 @@ Gi0/1       10,20
 | `...forwarding state and not pruned` | `10,20` | STP reenvía ambas VLAN por el trunk |
 
 ```text
-SW-ACCESO-01# show interfaces trunk
-[PENDIENTE]
+SW-ACCESO-01> show interfaces trunk
+
+Port        Mode             Encapsulation  Status        Native vlan
+Gi0/1       on               802.1q         trunking      1
+
+Port        Vlans allowed on trunk
+Gi0/1       10,20
+
+Port        Vlans allowed and active in management domain
+Gi0/1       10,20
+
+Port        Vlans in spanning tree forwarding state and not pruned
+Gi0/1       10,20
 ```
+
+#### Conectividad (CA-01 / CA-02)
+
+```text
+PC1> ping 192.168.10.12 -c 3
+
+84 bytes from 192.168.10.12 icmp_seq=1 ttl=64 time=9.616 ms
+84 bytes from 192.168.10.12 icmp_seq=2 ttl=64 time=8.898 ms
+84 bytes from 192.168.10.12 icmp_seq=3 ttl=64 time=6.565 ms
+```
+
+```text
+PC3> ping 192.168.20.12 -c 3
+
+84 bytes from 192.168.20.12 icmp_seq=1 ttl=64 time=8.494 ms
+84 bytes from 192.168.20.12 icmp_seq=2 ttl=64 time=16.148 ms
+84 bytes from 192.168.20.12 icmp_seq=3 ttl=64 time=11.639 ms
+```
+
+```text
+PC1> ping 192.168.20.11 -c 2
+
+No gateway found
+```
+
+> VPCS no tiene gateway, así que descarta el paquete antes de enviarlo porque el destino está fuera de su subred. Aunque tuviera gateway, el tráfico no cruzaría de VLAN sin un dispositivo de Capa 3.
+
+#### Puertos sin uso (CA-04)
+
+**Primera auditoría (2026-11-27): no cumplía.** Gi0/3 y Gi1/0–Gi1/3 aparecían en `notconnect` (habilitados administrativamente, sin cable) en ambos switches, sin `shutdown` en la configuración.
+
+**Re-auditoría (2026-11-27): cumple.** La salida es idéntica en ambos switches:
+
+```text
+SW-CORE-01# show interfaces status
+
+Port      Name               Status       Vlan       Duplex  Speed Type 
+Gi0/0                        connected    10           auto   auto unknown
+Gi0/1                        connected    trunk        auto   auto unknown
+Gi0/2                        connected    20           auto   auto unknown
+Gi0/3                        disabled     1            auto   auto unknown
+Gi1/0                        disabled     1            auto   auto unknown
+Gi1/1                        disabled     1            auto   auto unknown
+Gi1/2                        disabled     1            auto   auto unknown
+Gi1/3                        disabled     1            auto   auto unknown
+```
+
+`shutdown` está presente en Gi0/3 y Gi1/0–Gi1/3 tanto en el `running-config` como en el `startup-config` de ambos switches, así que la configuración está guardada.
+
+#### Observación de la auditoría (fuera de los criterios del spec)
+
+```text
+SW-CORE-01# show interfaces GigabitEthernet0/0 switchport
+Name: Gi0/0
+Administrative Mode: dynamic desirable
+Operational Mode: static access
+```
+
+En la re-auditoría, Gi0/0 y Gi0/2 de **ambos** switches seguían con modo administrativo `dynamic desirable`, y ni el `running-config` ni el `startup-config` contienen `switchport mode access`. Los puertos funcionan como `static access` porque la VPCS no negocia DTP, pero si se conectara otro switch podrían formar un trunk. **Pendiente como mejora** (no es un criterio de aceptación del spec).
 
 ---
 
@@ -157,6 +281,7 @@ SW-ACCESO-01# show interfaces trunk
 | Enlace capturado | Filtro aplicado | Qué se observa |
 |------------------|-----------------|----------------|
 | `SW-CORE-01 Gi0/1` ↔ `SW-ACCESO-01 Gi0/1` | `icmp && vlan` | Tramas ICMP de PC1 ↔ PC2 con el encabezado `802.1Q Virtual LAN`, `ID: 10` |
+| `SW-CORE-01 Gi0/1` ↔ `SW-ACCESO-01 Gi0/1` | `icmp && vlan` | Tramas ICMP de PC3 → PC4 con el encabezado `802.1Q Virtual LAN`, `ID: 20` |
 
 **Análisis:**
 En el enlace trunk, Wireshark muestra en el desglose de Capa 2 un encabezado adicional `802.1Q Virtual LAN` entre la cabecera Ethernet y la cabecera IP. Esa etiqueta de 4 bytes transporta el VLAN ID (`ID: 10` para el tráfico de VENTAS), que es lo que permite al switch del otro piso entregar la trama únicamente en los puertos de la VLAN correcta. En los puertos de acceso la etiqueta no aparece: el switch la retira antes de entregar la trama al host.
