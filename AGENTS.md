@@ -1,159 +1,173 @@
-# AGENTS.md — Documento rector del proyecto
+# AGENTS.md — Constitución del proyecto `netlab-portfolio`
 
-> Este archivo define las reglas de trabajo para cualquier agente de IA (Claude Code u otros) que opere en este repositorio.
+> Reglas de trabajo para los agentes de IA que operan en este repositorio.
 > `CLAUDE.md` es un enlace simbólico a este archivo: **toda modificación se hace aquí**.
 
 ---
 
-## 1. Propósito del repositorio
+## 1. Propósito y objetivos duales
 
-- **Formación práctica en redes** orientada a entornos de producción y a la preparación de las certificaciones **Cisco CCNA 200-301** y **MikroTik MTCNA**.
-- **Portafolio público** en GitHub: [`gener306-coder/netlab-portfolio`](https://github.com/gener306-coder/netlab-portfolio).
-- Todo el contenido publicado se basa en **evidencias reales** obtenidas en el laboratorio. **Nunca datos ficticios.**
+| Objetivo | Descripción |
+|----------|-------------|
+| **Formación** | Práctica avanzada de redes con **Cisco IOS**, **MikroTik RouterOS** y **Linux**, orientada a entornos de producción y a las certificaciones **CCNA 200-301** y **MTCNA** |
+| **Portafolio** | Portafolio técnico público en GitHub ([`gener306-coder/netlab-portfolio`](https://github.com/gener306-coder/netlab-portfolio)), respaldado **únicamente** por configuraciones reales y evidencias verificables |
 
-El objetivo principal es que **el estudiante aprenda haciendo**. El agente actúa como instructor, aprovisionador y auditor, no como ejecutor de las configuraciones.
+El estudiante aprende haciendo. Ningún agente sustituye el trabajo de configuración ni de diagnóstico del estudiante.
 
 ---
 
-## 2. Stack tecnológico y entorno
+## 2. Entorno técnico y presupuesto de hardware
 
-### Hardware y sistema operativo
+### Equipo
 
 | Componente | Especificación |
 |------------|----------------|
 | Equipo | HP EliteBook 840 G5 |
-| Memoria | 8 GB RAM + 4 GB Swap (`/swapfile`) |
+| Memoria | **8 GB RAM + 4 GB Swap** (`/swapfile`) |
 | Virtualización | Intel VT-x activo |
 | SO | Linux Mint XFCE |
 
 ### Herramientas
 
-| Herramienta | Uso |
-|-------------|-----|
-| GNS3 nativo sobre KVM/QEMU | Simulador. API local en `http://localhost:3080` |
-| Wireshark | Captura y análisis de tráfico en los enlaces |
-| xfce4-terminal + telnet | Consolas de los dispositivos |
+| Herramienta | Detalle |
+|-------------|---------|
+| Simulador | **GNS3 2.2.61** nativo sobre KVM/QEMU |
+| API | REST v2 local en `http://localhost:3080/v2/` (sin autenticación local) |
+| Análisis | Wireshark |
+| Consolas | `xfce4-terminal` + Telnet |
+| Automatización del laboratorio | [`tools/gns3_lab.py`](tools/gns3_lab.py) (Python 3, solo librería estándar) |
 
-### Imágenes activas
+### Templates activos
 
-| Imagen | Plataforma | Formato | RAM | Interfaces | Notas |
-|--------|------------|---------|----:|------------|-------|
-| Cisco vIOS-L2 | QEMU/KVM | qcow2 | 768 MB | 8× Gi (`e1000`) | Disco IDE. Trae VLAN 100/200/300 predefinidas |
-| Cisco c7200 | Dynamips | IOS 15.x | 256 MB | Según módulos | Router Cisco |
-| MikroTik CHR | QEMU/KVM | Raw (`.img`) | 256 MB | 4× ether | RouterOS v7 |
-| VPCS | GNS3 integrado | — | Mínima | 1 | Hosts finales de prueba |
+| Template | Plataforma | Formato | RAM | Interfaces | Notas |
+|----------|------------|---------|----:|------------|-------|
+| `Cisco-IOSvL2` | QEMU | qcow2 | 768 MB | 8× Gigabit (`e1000`) | Disco IDE. Trae VLAN 100/200/300 predefinidas. **Nota conocida:** `switchport mode access` puede quedar ignorado en ciertos builds; el workaround validado (Lab 1.2) es `switchport host` |
+| `c7200` | Dynamips | IOS 15.x | 256 MB | Según módulos | Router Cisco |
+| `MikroTik-CHR` | QEMU | Raw (`.img`) | 256 MB | 4× Ethernet | RouterOS v7 |
+| `VPCS` | GNS3 integrado | — | Mínima | 1 | Hosts finales de prueba |
 
 ### Presupuesto de RAM
 
-> **Límite: ~3.5 GB de RAM asignada simultánea por topología.**
+> **Límite estricto: 3.5 GB (3584 MB) de RAM asignada simultánea.**
 
-Antes de proponer una topología, el agente debe calcular la RAM asignada total y verificar que no supera el límite. Ejemplo de referencia:
-
-| Nodos | Cálculo | Total |
-|-------|---------|------:|
-| 2× vIOS-L2 + 2× CHR + 2× c7200 | 2×768 + 2×256 + 2×256 | 2560 MB |
+- `tools/gns3_lab.py deploy` calcula la RAM total de la topología y **aborta sin crear nada** si supera 3584 MB.
+- **Antes de abrir Google Antigravity IDE**, todos los nodos de GNS3 deben estar apagados (`python3 tools/gns3_lab.py stop-all <proyecto>`).
 
 ---
 
-## 3. Metodología SDD (Spec-Driven Development)
+## 3. División estricta de roles
 
-Cada laboratorio vive en su propia carpeta dentro del bloque correspondiente:
+### 👤 Estudiante
+- Configura a mano la CLI (Cisco IOS / MikroTik RouterOS).
+- Captura y analiza el tráfico en Wireshark.
+- Diagnostica y repara las fallas.
 
-```text
-bloque-1-capa2/
-└── lab-1.2-trunks/
-    ├── spec.md        # Fase 1: contrato del laboratorio
-    ├── README.md      # Fase 6: documentación final
-    ├── configs/       # Configuraciones reales exportadas (opcional)
-    └── capturas/      # Evidencias de Wireshark (opcional)
-```
+### 🎓 Tutor / Arquitecto (externo)
+- Explica la teoría y da el briefing técnico.
+- Diseña los retos de la Práctica B.
+- Evalúa los conceptos con preguntas tipo examen.
 
-### Ciclo de cada laboratorio
+### 🤖 Claude Code — Motor de Laboratorio, Chaos Engineer y Auditor QA
+- **Controla GNS3 2.2.61** con `tools/gns3_lab.py` (API REST v2 + Telnet).
+- **Despliega** proyectos, nodos y enlaces, y pre-configura **solo** elementos repetitivos (p. ej. IPs de las VPCS).
+- **Práctica B (Reto Difícil / Break-Fix):** inyecta fallas realistas y controladas por Telnet **sin revelar la causa raíz**. El registro temporal de las fallas se guarda **solo** en `notas/` (ignorada por Git).
+- **Audita en solo lectura** (`show` / `print` / `ping`) y vuelca las evidencias crudas en la carpeta del lab:
+
+| Archivo | Contenido |
+|---------|-----------|
+| `configs/<hostname>.cfg` | `show running-config` real (Cisco) |
+| `configs/<hostname>.rsc` | `/export terse` real (MikroTik) |
+| `evidencias/auditoria.log` | Salidas reales de verificación, con fecha y hora |
+| `evidencias/resumen_tecnico.md` | Hechos técnicos crudos de la Práctica A, fallas inyectadas y verificaciones de la Práctica B, para que Antigravity redacte el Post-Mortem **sin inventar nada** |
+
+### ✍️ Google Antigravity — Editor Exclusivo del Portafolio
+- Toma las evidencias crudas exportadas por Claude Code.
+- Gestiona las capturas visuales (GNS3 Web UI, Wireshark, `.pcap`).
+- Redacta y pule el `README.md` de cada laboratorio y actualiza el `README.md` raíz.
+- Verifica los enlaces y hace los **commits y push** del portafolio a GitHub.
+
+---
+
+## 4. Ciclo ágil por tema (5 fases)
 
 | Fase | Nombre | Responsable | Entregable |
 |:----:|--------|-------------|------------|
-| 1 | **Especificación** | Agente + estudiante | `spec.md` (desde [`templates/plantilla-spec.md`](templates/plantilla-spec.md)) |
-| 2 | **Aprovisionamiento** | **Estudiante** (montaje manual en GNS3) | Proyecto GNS3 con nodos desplegados y cableados según `spec.md` |
-| 3 | **Implementación manual** | **Estudiante** | Equipos configurados por CLI y validados con Wireshark |
-| 4 | **Auditoría** | Agente (solo lectura) | Informe de cumplimiento contra los criterios de aceptación |
-| 5 | **Modo Chaos** *(opcional)* | Agente inyecta / estudiante repara | Falla diagnosticada y documentada |
-| 6 | **Documentación** | Agente + estudiante | `README.md` (desde [`templates/plantilla-lab.md`](templates/plantilla-lab.md)) |
+| 1 | **Teoría** | Tutor + estudiante | Briefing técnico previo |
+| 2 | **Práctica A (Guiada)** | Claude Code despliega · estudiante configura | Topología en GNS3, CLI configurada a mano, verificación en Wireshark |
+| 3 | **Práctica B (Reto Difícil)** | Claude Code inyecta · estudiante repara | Diseño avanzado o ticket *Break-Fix* con 2–3 fallas secretas resuelto sin pistas iniciales |
+| 4 | **Auditoría y Exportación** | Claude Code (solo lectura) | `configs/*.cfg`, `evidencias/auditoria.log`, `evidencias/resumen_tecnico.md` y nodos apagados (`stop-all`) |
+| 5 | **Producción de Portafolio** | Google Antigravity | `README.md` del lab (ambos ejercicios + Post-Mortem), capturas, validación de integridad y publicación en GitHub |
 
-#### Fase 1 — `spec.md`
-Contrato del laboratorio: objetivo, requisitos de negocio, tabla de direccionamiento IP, restricciones de seguridad, criterios de aceptación verificables y presupuesto de RAM. **No se avanza a la Fase 2 sin un `spec.md` aprobado por el estudiante.**
+### Flujo con `tools/gns3_lab.py`
 
-#### Fase 2 — Aprovisionamiento
-Entorno actual: **GNS3 2.2.61 sin servidor MCP**.
-
-- El estudiante **monta la topología manualmente** en GNS3 (proyecto, nodos y cableado) siguiendo las tablas de equipos y cableado del `spec.md`.
-- El agente puede consultar la **API REST v2** en `http://localhost:3080/v2/` **solo en modo lectura** (peticiones `GET`) para verificar proyectos, nodos, enlaces o templates. Ejemplos: `GET /v2/version`, `GET /v2/projects`, `GET /v2/templates`, `GET /v2/projects/{project_id}/nodes`, `GET /v2/projects/{project_id}/links`.
-- **Prohibido** usar métodos que modifiquen el estado (`POST`, `PUT`, `DELETE`) contra la API, salvo petición explícita del estudiante.
-- El agente **no configura los equipos**.
-
-#### Fase 3 — Implementación manual
-El estudiante configura todos los equipos por CLI. El agente puede explicar conceptos, aclarar dudas y dar pistas graduales, **sin entregar los comandos de la solución**.
-
-#### Fase 4 — Auditoría
-El agente revisa las **salidas reales** (aportadas por el estudiante u obtenidas con comandos de solo lectura) contra cada criterio de aceptación del `spec.md`, e indica cuáles se cumplen y cuáles no, con el motivo.
-
-#### Fase 5 — Modo Chaos / Troubleshooting *(opcional)*
-A petición del estudiante, el agente inyecta **una falla controlada** en la topología **sin revelar la causa**. El estudiante diagnostica y repara. Al terminar, el agente confirma la causa raíz y se documenta en el `README.md`.
-
-#### Fase 6 — `README.md`
-Documentación final con salidas reales, diagramas Mermaid, análisis de Wireshark y lecciones aprendidas reales del estudiante.
+```bash
+python3 tools/gns3_lab.py list                                  # proyectos y templates
+python3 tools/gns3_lab.py deploy bloque-1-capa2/lab-1.3-stp/topologia.json
+python3 tools/gns3_lab.py start-all <proyecto>
+python3 tools/gns3_lab.py status <proyecto>
+python3 tools/gns3_lab.py run-readonly <proyecto> <nodo> "show spanning-tree"
+python3 tools/gns3_lab.py export <proyecto> bloque-1-capa2/lab-1.3-stp
+python3 tools/gns3_lab.py stop-all <proyecto>                   # antes de abrir Antigravity
+```
 
 ---
 
-## 4. Reglas estrictas de roles (guardrails)
+## 5. Guardrails obligatorios para Claude Code
 
 ### ❌ PROHIBIDO
+- **Escribir comandos de configuración de la solución** en routers o switches por el estudiante en los Bloques 1 al 4. Únicas excepciones:
+  1. Pre-configuración de las VPCS.
+  2. Inyección de fallas en la Práctica B.
+  3. Solución explícita cuando el estudiante indique que agotó sus intentos.
+- **Redactar o sobrescribir** el `README.md` final de un laboratorio o el `README.md` principal del portafolio (responsabilidad exclusiva de Antigravity).
+- **Hacer `git push` del portafolio.** Claude Code solo puede proponer commits de infraestructura (`AGENTS.md`, `tools/`, `templates/`, `.gitignore`) **cuando el estudiante lo pida**.
+- **Inventar** salidas de comandos, MACs, IPs o resultados. Si falta una evidencia, se marca como `[PENDIENTE]` o se solicita.
+- **Revelar la causa raíz** de una falla inyectada antes de que el estudiante la resuelva o se rinda explícitamente.
 
-- **Configurar equipos por el estudiante en los Bloques 1 al 4.** El agente no ejecuta ni entrega comandos de configuración de Cisco IOS ni de MikroTik RouterOS que resuelvan el laboratorio.
-  - **Excepción 1:** Fase 5 (inyección de fallas del Modo Chaos).
-  - **Excepción 2:** el estudiante pide **explícitamente** la solución tras agotar sus intentos.
-- **Inventar salidas de comandos**, direcciones MAC, capturas o resultados de pruebas.
-- **Publicar enlaces rotos** (imágenes, archivos o rutas inexistentes) en GitHub.
-- **Inventar lecciones aprendidas.** Solo se documentan hallazgos reales del estudiante.
+### 🧼 Higiene de consola Telnet
+- Nunca dejar sesiones Telnet colgadas: cerrar el socket limpiamente al terminar.
+- No cambiar de forma destructiva el modo del estudiante. Si la consola está en `(config)#`, usar `do show ...`. Si se entra con `enable` para leer, volver con `disable`.
+- Desactivar la paginación (`terminal length 0`, o `do terminal length 0` en modo configuración).
+- La auditoría usa exclusivamente `run-readonly` y `export`, que rechazan cualquier comando que no sea de lectura.
 
-### ✅ PERMITIDO
+### 📁 Estructura estándar de cada lab
 
-- Consultar la API REST v2 de GNS3 (`http://localhost:3080/v2/`) en modo solo lectura para verificar proyectos, nodos, enlaces y templates (Fase 2).
-- Redactar y refinar `spec.md` junto al estudiante (Fase 1).
-- Validar criterios de aceptación con comandos de **solo lectura** (`show ...` en Cisco, `print` en MikroTik) (Fase 4).
-- Generar diagramas Mermaid.
-- Documentar evidencias reales aportadas por el estudiante.
-- Explicar teoría, protocolos y el porqué de cada configuración.
-- Desarrollar scripts de automatización **a partir del Bloque 5** (NetDevOps).
+```text
+bloque-X-<tema>/
+└── lab-X.Y-<nombre>/
+    ├── README.md          # Antigravity (Fase 5)
+    ├── topologia.json     # Topología declarativa para `deploy` (opcional)
+    ├── configs/           # Claude Code (Fase 4)
+    └── evidencias/        # Claude Code (Fase 4)
+        ├── auditoria.log
+        └── resumen_tecnico.md
+```
 
-### 📋 Rigor documental
+> Legado: el Lab 1.1 (`bloque-1-capa2/lab-1.1-vlans-basicas.md`) y el `spec.md` del Lab 1.2 son anteriores a esta estructura y se conservan tal cual.
 
-- Si falta una evidencia real, se marca como **`[PENDIENTE]`** en el documento o se solicita al estudiante. Nunca se rellena con un ejemplo.
-- Las imágenes se enlazan solo cuando el archivo existe en el repositorio. Si aún no existe, el enlace se deja comentado (`<!-- ... -->`).
-- Toda salida incluida en un `README.md` debe provenir del laboratorio del estudiante.
+### 🔒 Archivos privados
+- `notas/`: registro de fallas inyectadas y notas personales de repaso. **Nunca se publica.**
 
 ---
 
-## 5. Roadmap
+## 6. Roadmap y estado actual
 
-| Bloque | Tema | Contenido | Carpeta |
-|:------:|------|-----------|---------|
-| 0 | Infraestructura | KVM/QEMU, GNS3 nativo, Wireshark, MikroTik CHR, Cisco vIOS-L2 | `bloque-0-infraestructura/` |
-| 1 | Capa 2 y Switching | Subnetting, VLANs, 802.1Q, STP, EtherChannel | `bloque-1-capa2/` |
-| 2 | Capa 3 y Routing | Estático, Router-on-a-Stick, OSPF, BGP (intro) | `bloque-2-capa3/` |
-| 3 | Servicios y Seguridad | DHCP, DNS, NAT/PAT, ACLs, SSH, Hardening | `bloque-3-servicios/` |
-| 4 | Interoperabilidad Multi-Vendor | Cisco + MikroTik + Linux | `bloque-4-multivendor/` |
-| 5 | NetDevOps y Automatización | Python/Netmiko, backups, validación | `bloque-5-netdevops/` |
-| 6 | Troubleshooting y Simulacros | Resolución de fallas y simulacros de certificación | `bloque-6-troubleshooting/` |
+| Bloque | Tema | Estado |
+|:------:|------|--------|
+| 0 | Infraestructura (KVM/QEMU, GNS3, Wireshark, CHR, vIOS-L2) | ✅ Completado |
+| 1 | Capa 2 y Switching | 🔄 Labs 1.1 y 1.2 completados · próximo: **Lab 1.3 (STP y EtherChannel)** |
+| 2 | Capa 3 y Routing | ⏳ Pendiente |
+| 3 | Servicios y Seguridad | ⏳ Pendiente |
+| 4 | Interoperabilidad Multi-Vendor | ⏳ Pendiente |
+| 5 | NetDevOps y Automatización | ⏳ Pendiente |
+| 6 | Troubleshooting y Simulacros | ⏳ Pendiente |
 
-El estado actualizado de cada bloque se mantiene en el [`README.md`](README.md) principal.
-
-### Convención de commits
+### Convención de commits semánticos
 
 | Prefijo | Uso | Ejemplo |
 |---------|-----|---------|
-| `docs(bloque-X): ...` | Documentación de un bloque o actualización del roadmap | `docs(bloque-1): marca Bloque 1 en progreso` |
-| `feat(lab-X.Y): ...` | Nuevo laboratorio o avance de fase (spec, README, evidencias) | `feat(lab-1.2): agrega spec.md de trunks 802.1Q` |
-| `chore: ...` | Mantenimiento: plantillas, `.gitignore`, estructura, reglas del agente | `chore: agrega AGENTS.md y plantilla de spec` |
+| `docs(bloque-X): ...` | Documentación de un bloque o del roadmap | `docs(bloque-1): marca Bloque 1 en progreso` |
+| `feat(lab-X.Y): ...` | Nuevo laboratorio, evidencias o README de un lab | `feat(lab-1.3): agrega evidencias de stp` |
+| `chore: ...` | Infraestructura: `AGENTS.md`, `tools/`, plantillas, `.gitignore` | `chore: agrega tools/gns3_lab.py` |
 
-- Mensajes en español, en modo imperativo y en minúscula tras el prefijo.
-- El agente **no hace commit ni push sin que el estudiante lo pida**.
+Mensajes en español, en modo imperativo y en minúscula tras el prefijo.
