@@ -1,0 +1,410 @@
+
+########## Exportación 2026-12-07 15:57:49 | proyecto 03-stp-etherchannel ##########
+
+===== 2026-12-07 15:57:51 | PC1 (PC1) | show ip =====
+NAME        : PC1[1]
+IP/MASK     : 192.168.10.11/24
+GATEWAY     : 0.0.0.0
+DNS         : 
+MAC         : 00:50:79:66:68:00
+LPORT       : 10012
+RHOST:PORT  : 127.0.0.1:10013
+MTU         : 1500
+
+===== 2026-12-07 15:57:53 | PC2 (PC2) | show ip =====
+NAME        : PC2[1]
+IP/MASK     : 192.168.10.12/24
+GATEWAY     : 0.0.0.0
+DNS         : 
+MAC         : 00:50:79:66:68:02
+LPORT       : 10048
+RHOST:PORT  : 127.0.0.1:10049
+MTU         : 1500
+
+===== 2026-12-07 15:57:55 | PC3 (PC3) | show ip =====
+NAME        : PC3[1]
+IP/MASK     : 192.168.20.11/24
+GATEWAY     : 0.0.0.0
+DNS         : 
+MAC         : 00:50:79:66:68:01
+LPORT       : 10046
+RHOST:PORT  : 127.0.0.1:10047
+MTU         : 1500
+
+===== 2026-12-07 15:57:57 | PC4 (PC4) | show ip =====
+NAME        : PC4[1]
+IP/MASK     : 192.168.20.12/24
+GATEWAY     : 0.0.0.0
+DNS         : 
+MAC         : 00:50:79:66:68:03
+LPORT       : 10050
+RHOST:PORT  : 127.0.0.1:10051
+MTU         : 1500
+
+===== 2026-12-07 15:58:03 | SW-ACCESO-01 (SW-ACCESO-01) | show interfaces status =====
+Port      Name               Status       Vlan       Duplex  Speed Type 
+Gi0/0                        connected    10           auto   auto unknown
+Gi0/1                        connected    trunk        auto   auto unknown
+Gi0/2                        connected    20           auto   auto unknown
+Gi0/3                        connected    trunk        auto   auto unknown
+Gi1/0                        disabled     1            auto   auto unknown
+Gi1/1                        disabled     1            auto   auto unknown
+Gi1/2                        disabled     1            auto   auto unknown
+Gi1/3                        disabled     1            auto   auto unknown
+Po1                          connected    trunk        auto   auto
+
+===== 2026-12-07 15:58:04 | SW-ACCESO-01 (SW-ACCESO-01) | show vlan brief =====
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Gi1/0, Gi1/1, Gi1/2, Gi1/3
+10   VENTAS                           active    Gi0/0
+20   SISTEMAS                         active    Gi0/2
+100  VLAN100                          active    
+200  VLAN0200                         active    
+300  VLAN0300                         active    
+1002 fddi-default                     act/unsup 
+1003 trcrf-default                    act/unsup 
+1004 fddinet-default                  act/unsup 
+1005 trbrf-default                    act/unsup
+
+===== 2026-12-07 15:58:04 | SW-ACCESO-01 (SW-ACCESO-01) | show interfaces trunk =====
+Port        Mode             Encapsulation  Status        Native vlan
+Gi0/3       on               802.1q         trunking      1
+Po1         on               802.1q         trunking      1
+
+Port        Vlans allowed on trunk
+Gi0/3       none
+Po1         10,20
+
+Port        Vlans allowed and active in management domain
+Gi0/3       none
+Po1         10,20
+
+Port        Vlans in spanning tree forwarding state and not pruned
+Gi0/3       none
+Po1         10,20
+
+===== 2026-12-07 15:58:05 | SW-ACCESO-01 (SW-ACCESO-01) | show ip interface brief =====
+Interface              IP-Address      OK? Method Status                Protocol
+GigabitEthernet0/0     unassigned      YES unset  up                    up      
+GigabitEthernet0/1     unassigned      YES unset  up                    up      
+GigabitEthernet0/2     unassigned      YES unset  up                    up      
+GigabitEthernet0/3     unassigned      YES unset  up                    up      
+GigabitEthernet1/0     unassigned      YES unset  administratively down down    
+GigabitEthernet1/1     unassigned      YES unset  administratively down down    
+GigabitEthernet1/2     unassigned      YES unset  administratively down down    
+GigabitEthernet1/3     unassigned      YES unset  administratively down down    
+Port-channel1          unassigned      YES unset  up                    up
+
+===== 2026-12-07 15:58:05 | SW-ACCESO-01 (SW-ACCESO-01) | show etherchannel summary =====
+Flags:  D - down        P - bundled in port-channel
+        I - stand-alone s - suspended
+        H - Hot-standby (LACP only)
+        R - Layer3      S - Layer2
+        U - in use      f - failed to allocate aggregator
+
+        M - not in use, minimum links not met
+        u - unsuitable for bundling
+        w - waiting to be aggregated
+        d - default port
+
+
+Number of channel-groups in use: 1
+Number of aggregators:           1
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+-----------------------------------------------
+1      Po1(SU)         LACP      Gi0/1(P)    Gi0/3(s)
+
+===== 2026-12-07 15:58:06 | SW-ACCESO-01 (SW-ACCESO-01) | show spanning-tree summary =====
+Switch is in rapid-pvst mode
+Root bridge for: none
+Extended system ID           is enabled
+Portfast Default             is disabled
+PortFast BPDU Guard Default  is disabled
+Portfast BPDU Filter Default is disabled
+Loopguard Default            is disabled
+EtherChannel misconfig guard is enabled
+Configured Pathcost method used is short
+UplinkFast                   is disabled
+BackboneFast                 is disabled
+
+Name                   Blocking Listening Learning Forwarding STP Active
+---------------------- -------- --------- -------- ---------- ----------
+VLAN0010                     0         0        0          2          2
+VLAN0020                     0         0        0          2          2
+---------------------- -------- --------- -------- ---------- ----------
+2 vlans                      0         0        0          4          4
+
+===== 2026-12-07 15:58:13 | SW-CORE-01 (SW-CORE-01) | show interfaces status =====
+Port      Name               Status       Vlan       Duplex  Speed Type 
+Gi0/0                        connected    10           auto   auto unknown
+Gi0/1                        connected    trunk        auto   auto unknown
+Gi0/2                        connected    20           auto   auto unknown
+Gi0/3                        disabled     trunk        auto   auto unknown
+Gi1/0                        disabled     trunk        auto   auto unknown
+Gi1/1                        disabled     1            auto   auto unknown
+Gi1/2                        disabled     1            auto   auto unknown
+Gi1/3                        disabled     trunk        auto   auto unknown
+Po1                          connected    trunk        auto   auto
+
+===== 2026-12-07 15:58:14 | SW-CORE-01 (SW-CORE-01) | show vlan brief =====
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Gi0/3, Gi1/0, Gi1/1, Gi1/2, Gi1/3
+10   VENTAS                           active    Gi0/0
+20   SISTEMAS                         active    Gi0/2
+100  VLAN100                          active    
+200  VLAN0200                         active    
+300  VLAN0300                         active    
+1002 fddi-default                     act/unsup 
+1003 trcrf-default                    act/unsup 
+1004 fddinet-default                  act/unsup 
+1005 trbrf-default                    act/unsup
+
+===== 2026-12-07 15:58:14 | SW-CORE-01 (SW-CORE-01) | show interfaces trunk =====
+Port        Mode             Encapsulation  Status        Native vlan
+Po1         on               802.1q         trunking      1
+
+Port        Vlans allowed on trunk
+Po1         10,20
+
+Port        Vlans allowed and active in management domain
+Po1         10,20
+
+Port        Vlans in spanning tree forwarding state and not pruned
+Po1         10,20
+
+===== 2026-12-07 15:58:15 | SW-CORE-01 (SW-CORE-01) | show ip interface brief =====
+Interface              IP-Address      OK? Method Status                Protocol
+GigabitEthernet0/0     unassigned      YES unset  up                    up      
+GigabitEthernet0/1     unassigned      YES unset  up                    up      
+GigabitEthernet0/2     unassigned      YES unset  up                    up      
+GigabitEthernet0/3     unassigned      YES unset  administratively down down    
+GigabitEthernet1/0     unassigned      YES unset  administratively down down    
+GigabitEthernet1/1     unassigned      YES unset  administratively down down    
+GigabitEthernet1/2     unassigned      YES unset  administratively down down    
+GigabitEthernet1/3     unassigned      YES unset  administratively down down    
+Port-channel1          unassigned      YES unset  up                    up
+
+===== 2026-12-07 15:58:15 | SW-CORE-01 (SW-CORE-01) | show etherchannel summary =====
+Flags:  D - down        P - bundled in port-channel
+        I - stand-alone s - suspended
+        H - Hot-standby (LACP only)
+        R - Layer3      S - Layer2
+        U - in use      f - failed to allocate aggregator
+
+        M - not in use, minimum links not met
+        u - unsuitable for bundling
+        w - waiting to be aggregated
+        d - default port
+
+
+Number of channel-groups in use: 1
+Number of aggregators:           1
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+-----------------------------------------------
+1      Po1(SU)         LACP      Gi0/1(P)    Gi0/3(D)
+
+===== 2026-12-07 15:58:16 | SW-CORE-01 (SW-CORE-01) | show spanning-tree summary =====
+Switch is in rapid-pvst mode
+Root bridge for: VLAN0010, VLAN0020
+Extended system ID           is enabled
+Portfast Default             is disabled
+PortFast BPDU Guard Default  is disabled
+Portfast BPDU Filter Default is disabled
+Loopguard Default            is disabled
+EtherChannel misconfig guard is enabled
+Configured Pathcost method used is short
+UplinkFast                   is disabled
+BackboneFast                 is disabled
+
+Name                   Blocking Listening Learning Forwarding STP Active
+---------------------- -------- --------- -------- ---------- ----------
+VLAN0010                     0         0        0          2          2
+VLAN0020                     0         0        0          2          2
+---------------------- -------- --------- -------- ---------- ----------
+2 vlans                      0         0        0          4          4
+
+########## Verificaciones de failover 2026-12-07 15:58:30 | proyecto 03-stp-etherchannel ##########
+
+===== 2026-12-07 15:58:34 | SW-CORE-01 | show lacp internal =====
+Flags:  S - Device is requesting Slow LACPDUs 
+        F - Device is requesting Fast LACPDUs
+        A - Device is in Active mode       P - Device is in Passive mode     
+
+Channel group 1
+                            LACP port     Admin     Oper    Port        Port
+Port      Flags   State     Priority      Key       Key     Number      State
+Gi0/1     SA      bndl      32768         0x1       0x1     0x2         0x3D  
+Gi0/3     SA      down      32768         0x1       0x0     0x4         0x45  
+
+===== 2026-12-07 15:58:38 | SW-CORE-01 | show lacp neighbor =====
+Flags:  S - Device is requesting Slow LACPDUs 
+        F - Device is requesting Fast LACPDUs
+        A - Device is in Active mode       P - Device is in Passive mode     
+
+Channel group 1 neighbors
+
+Partner's information:
+
+                  LACP port                        Admin  Oper   Port    Port
+Port      Flags   Priority  Dev ID          Age    key    Key    Number  State
+Gi0/1     SA      32768     0ca1.3b7e.0000   4s    0x0    0x1    0x2     0x3D  
+Gi0/3     SP      0         0000.0000.0000 1814s    0x0    0x0    0x0     0x0   
+
+===== 2026-12-07 15:58:41 | SW-CORE-01 | show interfaces GigabitEthernet0/3 | include line protocol =====
+GigabitEthernet0/3 is administratively down, line protocol is down (disabled) 
+
+===== 2026-12-07 15:58:45 | SW-CORE-01 | show mac address-table dynamic =====
+          Mac Address Table
+-------------------------------------------
+
+Vlan    Mac Address       Type        Ports
+----    -----------       --------    -----
+
+===== 2026-12-07 15:58:49 | SW-CORE-01 | show spanning-tree =====
+VLAN0010
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    24586
+             Address     0c9d.4ef2.0000
+             This bridge is the root
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    24586  (priority 24576 sys-id-ext 10)
+             Address     0c9d.4ef2.0000
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  300 sec
+
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- --------------------------------
+Gi0/0               Desg FWD 4         128.1    Shr Edge 
+Po1                 Desg FWD 4         128.65   Shr 
+
+
+
+VLAN0020
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    24596
+             Address     0c9d.4ef2.0000
+             This bridge is the root
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    24596  (priority 24576 sys-id-ext 20)
+             Address     0c9d.4ef2.0000
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  300 sec
+
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- --------------------------------
+Gi0/2               Desg FWD 4         128.3    Shr Edge 
+Po1                 Desg FWD 4         128.65   Shr 
+
+===== 2026-12-07 15:58:53 | SW-ACCESO-01 | show lacp internal =====
+Flags:  S - Device is requesting Slow LACPDUs 
+        F - Device is requesting Fast LACPDUs
+        A - Device is in Active mode       P - Device is in Passive mode     
+
+Channel group 1
+                            LACP port     Admin     Oper    Port        Port
+Port      Flags   State     Priority      Key       Key     Number      State
+Gi0/1     SA      bndl      32768         0x1       0x1     0x2         0x3D  
+Gi0/3     SA      susp      32768         0x1       0x1     0x4         0x7D  
+
+===== 2026-12-07 15:58:57 | SW-ACCESO-01 | show lacp neighbor =====
+Flags:  S - Device is requesting Slow LACPDUs 
+        F - Device is requesting Fast LACPDUs
+        A - Device is in Active mode       P - Device is in Passive mode     
+
+Channel group 1 neighbors
+
+Partner's information:
+
+                  LACP port                        Admin  Oper   Port    Port
+Port      Flags   Priority  Dev ID          Age    key    Key    Number  State
+Gi0/1     SA      32768     0c9d.4ef2.0000   5s    0x0    0x1    0x2     0x3D  
+Gi0/3     SP      0         0000.0000.0000 1831s    0x0    0x0    0x0     0x0   
+
+===== 2026-12-07 15:59:00 | SW-ACCESO-01 | show interfaces GigabitEthernet0/3 | include line protocol =====
+GigabitEthernet0/3 is up, line protocol is up (connected) 
+
+===== 2026-12-07 15:59:04 | SW-ACCESO-01 | show mac address-table dynamic =====
+          Mac Address Table
+-------------------------------------------
+
+Vlan    Mac Address       Type        Ports
+----    -----------       --------    -----
+
+===== 2026-12-07 15:59:08 | SW-ACCESO-01 | show spanning-tree =====
+VLAN0010
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    24586
+             Address     0c9d.4ef2.0000
+             Cost        4
+             Port        65 (Port-channel1)
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32778  (priority 32768 sys-id-ext 10)
+             Address     0ca1.3b7e.0000
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  300 sec
+
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- --------------------------------
+Gi0/0               Desg FWD 4         128.1    Shr Edge 
+Po1                 Root FWD 4         128.65   Shr 
+
+
+
+VLAN0020
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    24596
+             Address     0c9d.4ef2.0000
+             Cost        4
+             Port        65 (Port-channel1)
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32788  (priority 32768 sys-id-ext 20)
+             Address     0ca1.3b7e.0000
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  300 sec
+
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- --------------------------------
+Gi0/2               Desg FWD 4         128.3    Shr Edge 
+Po1                 Root FWD 4         128.65   Shr 
+
+===== 2026-12-07 15:59:13 | PC2 | ping 192.168.10.11 -c 3 =====
+host (192.168.10.11) not reachable
+
+===== 2026-12-07 15:59:22 | PC3 | ping 192.168.20.12 -c 3 =====
+192.168.20.12 icmp_seq=1 timeout
+192.168.20.12 icmp_seq=2 timeout
+192.168.20.12 icmp_seq=3 timeout
+
+===== 2026-12-07 15:59:30 | PC4 | ping 192.168.20.11 -c 3 =====
+192.168.20.11 icmp_seq=1 timeout
+192.168.20.11 icmp_seq=2 timeout
+192.168.20.11 icmp_seq=3 timeout
+
+===== 2026-12-07 15:59:34 | SW-CORE-01 | show mac address-table dynamic =====
+          Mac Address Table
+-------------------------------------------
+
+Vlan    Mac Address       Type        Ports
+----    -----------       --------    -----
+  20    0050.7966.6801    DYNAMIC     Gi0/2
+  20    0050.7966.6803    DYNAMIC     Gi0/1
+Total Mac Addresses for this criterion: 2
+
+===== 2026-12-07 15:59:37 | SW-ACCESO-01 | show mac address-table dynamic =====
+          Mac Address Table
+-------------------------------------------
+
+Vlan    Mac Address       Type        Ports
+----    -----------       --------    -----
+  10    0050.7966.6802    DYNAMIC     Gi0/0
+  20    0050.7966.6801    DYNAMIC     Gi0/1
+  20    0050.7966.6803    DYNAMIC     Gi0/2
+Total Mac Addresses for this criterion: 3

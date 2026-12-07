@@ -1,0 +1,20 @@
+{
+  "project_name": "03-stp-etherchannel",
+  "_mapeo": "Cisco-IOSvL2: GigabitEthernet0/N = adapter N, port 0 (verificado con el proyecto 02-trunks-8021q)",
+  "nodes": [
+    {"name": "SW-CORE-01",   "template": "Cisco-IOSvL2", "x": -250, "y": 0},
+    {"name": "SW-ACCESO-01", "template": "Cisco-IOSvL2", "x": 250,  "y": 0},
+    {"name": "PC1", "template": "VPCS", "x": -400, "y": 200},
+    {"name": "PC3", "template": "VPCS", "x": -100, "y": 200},
+    {"name": "PC2", "template": "VPCS", "x": 100,  "y": 200},
+    {"name": "PC4", "template": "VPCS", "x": 400,  "y": 200}
+  ],
+  "links": [
+    ["SW-CORE-01",   0, 0, "PC1", 0, 0],
+    ["SW-CORE-01",   2, 0, "PC3", 0, 0],
+    ["SW-ACCESO-01", 0, 0, "PC2", 0, 0],
+    ["SW-ACCESO-01", 2, 0, "PC4", 0, 0],
+    ["SW-CORE-01",   1, 0, "SW-ACCESO-01", 1, 0],
+    ["SW-CORE-01",   3, 0, "SW-ACCESO-01", 3, 0]
+  ]
+}
