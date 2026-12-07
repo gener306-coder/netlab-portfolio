@@ -67,7 +67,7 @@ El estudiante aprende haciendo. Ningún agente sustituye el trabajo de configura
 - Diseña los retos de la Práctica B.
 - Evalúa los conceptos con preguntas tipo examen.
 
-### 🤖 Claude Code — Motor de Laboratorio, Chaos Engineer y Auditor QA
+### 🤖 Claude Code — Motor de Laboratorio, Chaos Engineer, Auditor QA y Editor del Portafolio
 - **Controla GNS3 2.2.61** con `tools/gns3_lab.py` (API REST v2 + Telnet).
 - **Despliega** proyectos, nodos y enlaces, y pre-configura **solo** elementos repetitivos (p. ej. IPs de las VPCS).
 - **Práctica B (Reto Difícil / Break-Fix):** inyecta fallas realistas y controladas por Telnet **sin revelar la causa raíz**. El registro temporal de las fallas se guarda **solo** en `notas/` (ignorada por Git).
@@ -78,13 +78,14 @@ El estudiante aprende haciendo. Ningún agente sustituye el trabajo de configura
 | `configs/<hostname>.cfg` | `show running-config` real (Cisco) |
 | `configs/<hostname>.rsc` | `/export terse` real (MikroTik) |
 | `evidencias/auditoria.log` | Salidas reales de verificación, con fecha y hora |
-| `evidencias/resumen_tecnico.md` | Hechos técnicos crudos de la Práctica A, fallas inyectadas y verificaciones de la Práctica B, para que Antigravity redacte el Post-Mortem **sin inventar nada** |
+| `evidencias/resumen_tecnico.md` | Hechos técnicos crudos de la Práctica A, fallas inyectadas y verificaciones de la Práctica B, con la fuente de cada dato, para redactar el Post-Mortem **sin inventar nada** |
 
-### ✍️ Google Antigravity — Editor Exclusivo del Portafolio
-- Toma las evidencias crudas exportadas por Claude Code.
-- Gestiona las capturas visuales (GNS3 Web UI, Wireshark, `.pcap`).
-- Redacta y pule el `README.md` de cada laboratorio y actualiza el `README.md` raíz.
-- Verifica los enlaces y hace los **commits y push** del portafolio a GitHub.
+- **Produce el portafolio (Fase 5):** redacta el `README.md` de cada laboratorio y actualiza el `README.md` raíz siguiendo el estándar de [`.agents/rules/portafolio.md`](.agents/rules/portafolio.md). Analiza las capturas en solo lectura (`tshark -r`) y convierte las `.pcapng` del estudiante a `.pcap` ligero (< 500 KB) para publicarlas. Verifica la integridad y hace los commits y el push **cuando el estudiante lo pide**.
+
+### ✍️ Google Antigravity — Editor de Portafolio (opcional)
+- Alternativa a Claude Code para la Fase 5, con sus reglas y skills en `.agents/` (`/documentar-lab`, `/auditar-portafolio`).
+- Útil para tareas visuales: capturas de GNS3 Web UI o Wireshark y revisión del portafolio.
+- Si interviene, trabaja sobre las mismas evidencias crudas y con el mismo estándar de calidad. **Nunca** usa Telnet ni escribe en la API de GNS3.
 
 ---
 
@@ -96,7 +97,7 @@ El estudiante aprende haciendo. Ningún agente sustituye el trabajo de configura
 | 2 | **Práctica A (Guiada)** | Claude Code despliega · estudiante configura | Topología en GNS3, CLI configurada a mano, verificación en Wireshark |
 | 3 | **Práctica B (Reto Difícil)** | Claude Code inyecta · estudiante repara | Diseño avanzado o ticket *Break-Fix* con 2–3 fallas secretas resuelto sin pistas iniciales |
 | 4 | **Auditoría y Exportación** | Claude Code (solo lectura) | `configs/*.cfg`, `evidencias/auditoria.log`, `evidencias/resumen_tecnico.md` y nodos apagados (`stop-all`) |
-| 5 | **Producción de Portafolio** | Google Antigravity | `README.md` del lab (ambos ejercicios + Post-Mortem), capturas, validación de integridad y publicación en GitHub |
+| 5 | **Producción de Portafolio** | Claude Code (por defecto) o Google Antigravity | `README.md` del lab (ambos ejercicios + Post-Mortem), `README.md` raíz, capturas, validación de integridad y publicación en GitHub |
 
 ### Flujo con `tools/gns3_lab.py`
 
@@ -119,8 +120,10 @@ python3 tools/gns3_lab.py stop-all <proyecto>                   # antes de abrir
   1. Pre-configuración de las VPCS.
   2. Inyección de fallas en la Práctica B.
   3. Solución explícita cuando el estudiante indique que agotó sus intentos.
-- **Redactar o sobrescribir** el `README.md` final de un laboratorio o el `README.md` principal del portafolio (responsabilidad exclusiva de Antigravity).
-- **Hacer `git push` del portafolio.** Claude Code solo puede proponer commits de infraestructura (`AGENTS.md`, `tools/`, `templates/`, `.gitignore`) **cuando el estudiante lo pida**.
+- **Hacer `git commit` o `git push` sin que el estudiante lo pida.** Antes de publicar se muestra `git status` con un resumen de los cambios. Los commits son atómicos y siguen la convención de la sección 6.
+- **Publicar un `README.md` sin validarlo:** cada hostname, interfaz, VLAN, IP y salida debe coincidir con `configs/` y `evidencias/`; no puede haber enlaces rotos; las evidencias que falten se marcan `[PENDIENTE]`.
+- **Escribir lecciones aprendidas que el estudiante no haya vivido o reportado.**
+- **Publicar archivos pesados o privados:** `*.pcapng`, imágenes de VMs, `notas/` o `.pcap` de más de 500 KB.
 - **Inventar** salidas de comandos, MACs, IPs o resultados. Si falta una evidencia, se marca como `[PENDIENTE]` o se solicita.
 - **Revelar la causa raíz** de una falla inyectada antes de que el estudiante la resuelva o se rinda explícitamente.
 
@@ -135,10 +138,10 @@ python3 tools/gns3_lab.py stop-all <proyecto>                   # antes de abrir
 ```text
 bloque-X-<tema>/
 └── lab-X.Y-<nombre>/
-    ├── README.md          # Antigravity (Fase 5)
+    ├── README.md          # Fase 5 (Claude Code o Antigravity)
     ├── topologia.json     # Topología declarativa para `deploy` (opcional)
-    ├── configs/           # Claude Code (Fase 4)
-    └── evidencias/        # Claude Code (Fase 4)
+    ├── configs/           # Fase 4
+    └── evidencias/        # Fase 4 (+ .pcap ligero y capturas PNG)
         ├── auditoria.log
         └── resumen_tecnico.md
 ```
