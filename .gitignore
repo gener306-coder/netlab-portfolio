@@ -26,6 +26,8 @@ project-files/
 .gns3_*
 *.lock
 *.log
+# Excepción: los registros de auditoría de cada lab sí se publican
+!**/evidencias/auditoria.log
 *.pid
 nvram
 *.nvram
