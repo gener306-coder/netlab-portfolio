@@ -308,10 +308,17 @@ class TelnetConsole:
         self.send(command)
         text = self.read_until_prompt(timeout=timeout)
         lines = text.split("\n")
-        # El eco del comando ocupa la primera línea (Cisco puede envolverla con '$').
-        if lines and (command[:10] in lines[0] or not lines[0].strip()
-                      or "$" in lines[0]):
-            lines = lines[1:]
+        # Quita el eco del comando: todo hasta la línea que contiene su final.
+        # (Con 'terminal width 512' cabe en una línea; si la consola lo envolvió
+        # con '$', el final del comando sigue apareciendo en la última línea del eco.)
+        tail = command.strip()[-12:]
+        for idx, line in enumerate(lines[:6]):
+            if tail and tail in line:
+                lines = lines[idx + 1:]
+                break
+        else:
+            if lines and not lines[0].strip():
+                lines = lines[1:]
         if lines and self._is_prompt(lines[-1]):
             self.prompt = lines[-1].strip()
             lines = lines[:-1]
@@ -392,6 +399,8 @@ class CiscoSession:
     def __enter__(self):
         prefix = "do " if self.in_config else ""
         self.con.run(prefix + "terminal length 0")
+        # Evita que IOS envuelva comandos largos a 80 columnas (rompía el eco y los filtros).
+        self.con.run(prefix + "terminal width 512")
         if self.con.prompt.endswith(">"):
             self.con.send("enable")
             out = self.con.read_until_prompt(timeout=6)
