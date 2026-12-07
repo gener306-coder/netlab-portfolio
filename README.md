@@ -25,18 +25,26 @@ Cada laboratorio incluye topología, plan de direccionamiento, configuraciones p
 ```text
 .
 ├── README.md
-├── AGENTS.md                     # Reglas del proyecto y metodología SDD
-├── CLAUDE.md -> AGENTS.md        # Enlace para Claude Code
+├── AGENTS.md                         # Constitución del proyecto: roles, ciclo y guardrails
+├── CLAUDE.md -> AGENTS.md            # Enlace para Claude Code
+├── .agents/                          # Reglas y skills de Google Antigravity
+├── tools/
+│   └── gns3_lab.py                   # Control de GNS3 (API REST v2 + Telnet, solo stdlib)
 ├── templates/
-│   ├── plantilla-spec.md         # Fase 1: contrato del laboratorio
-│   └── plantilla-lab.md          # Fase 6: documentación final
+│   ├── plantilla-spec.md
+│   └── plantilla-lab.md
 ├── bloque-0-infraestructura/
-│   └── README.md                 # Entorno de laboratorio validado
+│   └── README.md                     # Entorno de laboratorio validado
 └── bloque-1-capa2/
-    ├── lab-1.1-vlans-basicas.md  # VLANs básicas y aislamiento L2
-    └── lab-1.2-trunks/
-        ├── spec.md               # Contrato (aprobado)
-        └── README.md             # Trunks 802.1Q
+    ├── lab-1.1-vlans-basicas.md      # VLANs básicas y aislamiento L2 (legado)
+    ├── lab-1.2-trunks/
+    │   ├── spec.md                   # Contrato (legado)
+    │   └── README.md                 # Trunks 802.1Q
+    └── lab-1.3-stp-etherchannel/
+        ├── README.md                 # STP + EtherChannel LACP y Post-Mortem de failover
+        ├── topologia.json            # Topología declarativa para gns3_lab.py
+        ├── configs/                  # running-config reales
+        └── evidencias/               # auditoria.log, resumen_tecnico.md, .pcap
 ```
 
 ## Laboratorios
@@ -47,19 +55,23 @@ Cada laboratorio incluye topología, plan de direccionamiento, configuraciones p
 |-----|------|---------|:------:|
 | [1.1](bloque-1-capa2/lab-1.1-vlans-basicas.md) | VLANs básicas y aislamiento L2 | Cisco vIOS-L2 + 4 VPCS | ✅ Completado |
 | [1.2](bloque-1-capa2/lab-1.2-trunks/README.md) | Enlaces trunk y etiquetado IEEE 802.1Q · [spec](bloque-1-capa2/lab-1.2-trunks/spec.md) | 2× Cisco vIOS-L2 + 4 VPCS | ✅ Completado |
+| [1.3](bloque-1-capa2/lab-1.3-stp-etherchannel/README.md) | Rapid-PVST+ y EtherChannel LACP · Post-Mortem de failover en vIOS-L2 | 2× Cisco vIOS-L2 + 4 VPCS | 🔄 Práctica A completada · Práctica B pendiente |
 
 ## Stack tecnológico
 
 - **Emulación:** GNS3 (nativo) sobre KVM/QEMU
 - **Vendors:** Cisco vIOS-L2, MikroTik CHR (RouterOS v7), Linux
 - **Análisis:** Wireshark
-- **Automatización:** Python, Netmiko
+- **Automatización:** Python ([`tools/gns3_lab.py`](tools/gns3_lab.py)), Netmiko (Bloque 5)
 
 ## Metodología
 
-Los laboratorios siguen el ciclo **SDD (Spec-Driven Development)** definido en [`AGENTS.md`](AGENTS.md):
+Cada tema sigue el ciclo ágil definido en [`AGENTS.md`](AGENTS.md):
 
-1. **Spec** ([plantilla](templates/plantilla-spec.md)): contrato con requisitos, direccionamiento, restricciones y criterios de aceptación.
-2. **Montaje e implementación manual** en GNS3 por CLI.
-3. **Auditoría** de salidas reales contra los criterios de aceptación.
-4. **Documentación final** ([plantilla](templates/plantilla-lab.md)): Objetivo → Topología → Direccionamiento → Configuración → Verificación → Análisis → Lecciones aprendidas.
+1. **Teoría:** briefing técnico previo.
+2. **Práctica A (guiada):** la topología se despliega en GNS3 con `tools/gns3_lab.py` y la CLI se configura a mano, con verificación en Wireshark.
+3. **Práctica B (reto difícil):** ticket *Break-Fix* con fallas inyectadas en secreto, que se diagnostican y reparan sin pistas.
+4. **Auditoría y exportación:** auditoría en solo lectura y volcado de `configs/` y `evidencias/` reales.
+5. **Portafolio:** documentación de ambos ejercicios con Post-Mortem, validada contra las evidencias.
+
+Ningún dato del portafolio es inventado: toda salida proviene de los equipos del laboratorio.
