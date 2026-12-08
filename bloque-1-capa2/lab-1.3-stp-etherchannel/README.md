@@ -4,11 +4,11 @@
 |-------|-------|
 | **Bloque** | 1 — Capa 2 y Switching |
 | **Lab** | 1.3 |
-| **Estado** | 🔄 En progreso: Práctica A completada con incidente documentado · Práctica B pendiente |
+| **Estado** | ✅ Completado: Práctica A (con incidente de plataforma documentado) · Práctica B (Break-Fix, 3/3 fallas resueltas) |
 | **Fecha** | 2026-12-07 |
 | **Equipos** | 2× Cisco vIOS-L2 (IOS 15.0) + 4× VPCS |
 | **Presupuesto de RAM** | 2 × 768 MB = **1536 MB** (límite del entorno: 3584 MB) |
-| **Configuraciones completas** | [`SW-CORE-01.cfg`](configs/SW-CORE-01.cfg) · [`SW-ACCESO-01.cfg`](configs/SW-ACCESO-01.cfg) |
+| **Configuraciones completas** | [`SW-CORE-01.cfg`](configs/SW-CORE-01.cfg) · [`SW-ACCESO-01.cfg`](configs/SW-ACCESO-01.cfg) (estado final, tras la Práctica B) |
 | **Topología declarativa** | [`topologia.json`](topologia.json) (desplegada con `tools/gns3_lab.py deploy`) |
 
 ---
@@ -21,6 +21,7 @@ Competencias validadas:
 - Elección determinista del root bridge con Rapid-PVST+.
 - Agregación de enlaces con LACP (IEEE 802.3ad) y trunk 802.1Q sobre el Port-channel.
 - Prueba de failover de un miembro del bundle y diagnóstico de fallos del plano de datos con Wireshark.
+- Troubleshooting *Break-Fix* de fallas de trunk, VLAN de acceso y root bridge.
 
 ---
 
@@ -33,11 +34,11 @@ graph LR
     subgraph P1["Piso 1"]
         PC1["PC1<br/>192.168.10.11<br/>VLAN 10"]
         PC3["PC3<br/>192.168.20.11<br/>VLAN 20"]
-        SW1["SW-CORE-01<br/>vIOS-L2<br/>Root VLAN 10/20"]
+        SW1["SW-CORE-01<br/>vIOS-L2<br/>Root primario · prio 4096"]
     end
 
     subgraph P2["Piso 2"]
-        SW2["SW-ACCESO-01<br/>vIOS-L2"]
+        SW2["SW-ACCESO-01<br/>vIOS-L2<br/>Root secundario · prio 8192"]
         PC2["PC2<br/>192.168.10.12<br/>VLAN 10"]
         PC4["PC4<br/>192.168.20.12<br/>VLAN 20"]
     end
@@ -91,6 +92,8 @@ graph LR
 ## 4. Práctica A — Implementación guiada
 
 Topología desplegada con [`tools/gns3_lab.py`](../../tools/gns3_lab.py) a partir de [`topologia.json`](topologia.json). Los switches se configuraron a mano por CLI.
+
+> Los extractos de esta sección muestran la configuración **de la Práctica A** (exportada el 2026-12-07 a las 15:57). Los archivos de `configs/` reflejan el estado final, tras la Práctica B; los cambios se detallan en la sección 6.5.
 
 ### 4.1 Spanning Tree: root bridge determinista
 
@@ -199,18 +202,84 @@ No existe un workaround en vIOS-L2 que mantenga el miembro apagado y restaure el
 
 ---
 
-## 6. Verificación y auditoría
+## 6. Práctica B — Break-Fix: ticket #LAB13-B
 
-Salidas de [`evidencias/auditoria.log`](evidencias/auditoria.log) (2026-12-07, estado de la prueba de failover: Gi0/3 de SW-CORE-01 en `shutdown`).
+> Fallas inyectadas en secreto por Claude Code sobre la línea base sana. Ninguna toca los miembros del bundle, para no disparar el defecto de vIOS-L2 de la sección 5. Datos completos en [`evidencias/resumen_tecnico.md`](evidencias/resumen_tecnico.md).
+
+### 6.1 Ticket / Síntoma inicial
+> Tras un cambio nocturno no documentado, los usuarios de **VENTAS** y de **SISTEMAS** no se comunican entre pisos. Arquitectura pide confirmar que la red **sigue cumpliendo el diseño aprobado**.
+
+Línea base antes de inyectar (`auditoria.log`, 16:36): Po1 con Gi0/1 y Gi0/3 en `(P)` y pings 3/3 en los cuatro sentidos. Tras la inyección, los cuatro pings daban `host (...) not reachable` con el bundle intacto.
+
+### 6.2 Metodología de diagnóstico (del estudiante)
+1. `show interfaces trunk` en SW-ACCESO-01: Po1 solo permitía la **VLAN 10**; faltaba la 20.
+2. `show vlan brief` en SW-CORE-01: **Gi0/0 no estaba en la VLAN 10**, así que PC1 quedaba aislado.
+3. Spanning Tree: SW-CORE-01 **ya no era el root bridge**. El estudiante lo reportó como "solo en VLAN 10", pero la auditoría mostró que no lo era en ninguna de las dos:
+   ```
+   SW-CORE-01# show spanning-tree summary  →  Root bridge for: none
+   VLAN0010  Root ID Priority 4106   Bridge ID Priority 24586
+   VLAN0020  Root ID Priority 4116   Bridge ID Priority 24596
+   ```
+
+### 6.3 Causa raíz
+
+| # | Equipo | Falla inyectada | Impacto |
+|---|--------|-----------------|---------|
+| F1 | SW-ACCESO-01 | `switchport trunk allowed vlan 10` en Port-channel1 | VLAN 20 sin paso entre pisos |
+| F2 | SW-CORE-01 | `switchport access vlan 100` en Gi0/0 | PC1 aislado de la VLAN 10 |
+| F3 | SW-ACCESO-01 | `spanning-tree vlan 10,20 priority 4096` | **Falla silenciosa:** sin corte de tráfico, pero SW-ACCESO-01 se convierte en root de VLAN 10 y 20 y viola el diseño |
+
+### 6.4 Solución aplicada
+- **F1:** VLAN 20 de nuevo permitida en Po1 → `Po1 10,20` en los dos extremos.
+- **F2:** Gi0/0 de SW-CORE-01 devuelto a la VLAN 10 (y fijado con `switchport mode access`).
+- **F3, en dos intentos:**
+  1. **Primer intento:** se subió SW-CORE-01 a `priority 4096`. Recuperó el root, pero **por empate**: con la misma prioridad, STP desempata por la MAC más baja, y SW-CORE-01 ganaba solo porque la suya (`0c9d.4ef2.0000`) era menor. La auditoría lo devolvió como no determinista.
+  2. **Corrección final:** SW-ACCESO-01 a `priority 8192`. Queda un **root primario (SW-CORE-01, 4096) y un secundario (SW-ACCESO-01, 8192)**.
+
+Auditoría final (`auditoria.log`, 22:55):
+```text
+SW-CORE-01#   show spanning-tree summary | include Root bridge
+Root bridge for: VLAN0010, VLAN0020
+SW-CORE-01#   VLAN0010  Root ID Priority 4106   Bridge ID Priority 4106   (priority 4096 sys-id-ext 10)
+SW-ACCESO-01# VLAN0010  Root ID Priority 4106   Bridge ID Priority 8202   (priority 8192 sys-id-ext 10)
+
+SW-CORE-01#   1      Po1(SU)         LACP      Gi0/1(P)    Gi0/3(P)
+SW-ACCESO-01# 1      Po1(SU)         LACP      Gi0/1(P)    Gi0/3(P)
+
+PC1> ping 192.168.10.12 -c 3   →  84 bytes from 192.168.10.12 icmp_seq=1..3 ttl=64
+PC3> ping 192.168.20.12 -c 3   →  84 bytes from 192.168.20.12 icmp_seq=1..3 ttl=64
+```
+
+### 6.5 Estado final guardado
+El `startup-config` de los dos switches coincide con la auditoría final. Cambios respecto a la configuración de la Práctica A:
+
+| Equipo | Práctica A | Estado final |
+|--------|-----------|--------------|
+| SW-CORE-01 | `spanning-tree vlan 10,20 priority 24576` | `spanning-tree vlan 10,20 priority 4096` |
+| SW-CORE-01 | Gi0/0 solo con `switchport access vlan 10` | Además `switchport mode access` |
+| SW-CORE-01 | Gi0/3 en `shutdown` (prueba de failover) | Gi0/3 activo en Po1 |
+| SW-ACCESO-01 | Prioridad STP por defecto (32768) | `spanning-tree vlan 10,20 priority 8192` |
+
+### 6.6 Prevención en producción
+- **Validar el diseño, no solo la conectividad:** F3 no rompía ningún ping. Sin revisar quién es el root, la falla habría pasado desapercibida.
+- **No corregir por empate:** dos switches con la misma prioridad dejan el root en manos de la MAC. Al cambiar un chasis, o al añadir un switch con una MAC más baja, el root se mueve sin que nadie lo decida.
+- **Root primario y secundario explícitos:** fijar las dos prioridades deja decidido de antemano el sucesor del root.
+- **Comparar ambos extremos de un trunk:** una lista de VLANs permitidas distinta en un solo lado corta esa VLAN sin alertas de LACP ni de STP.
+
+---
+
+## 7. Verificación y auditoría
+
+Salidas de [`evidencias/auditoria.log`](evidencias/auditoria.log) del 2026-12-07. Las salidas STP de esta sección son de la Práctica A (15:57–15:58, Gi0/3 de SW-CORE-01 en `shutdown`). El estado final tras la Práctica B está en la sección 6.4.
 
 | Verificación | Resultado |
 |--------------|-----------|
-| SW-CORE-01 es root de VLAN 10 y 20 | ✅ `Root bridge for: VLAN0010, VLAN0020` |
+| SW-CORE-01 es root de VLAN 10 y 20 | ✅ `Root bridge for: VLAN0010, VLAN0020` (Práctica A y estado final) |
 | Sin puertos bloqueados por STP (bundle visto como un único enlace) | ✅ 0 Blocking / 2 Forwarding por VLAN en ambos switches |
 | Po1 como trunk 802.1Q con VLAN 10,20 | ✅ `Po1 on 802.1q trunking`, permitidas y en forwarding `10,20` |
 | Po1 negociado por LACP | ✅ `Po1(SU) LACP` en ambos switches |
 | Puertos sin uso apagados | ✅ Gi1/0–Gi1/3 `disabled` en ambos switches |
-| Conectividad con ambos miembros activos | ✅ PC1 → PC2 operativo (línea base). **[PENDIENTE]** salida capturada |
+| Conectividad con ambos miembros activos | ✅ Pings PC1↔PC2 y PC3↔PC4 3/3 (línea base 16:36 y estado final 22:55) |
 | Conectividad con un solo miembro (failover) | ❌ Timeout. Defecto de vIOS-L2 (sección 5) |
 
 ```text
@@ -249,13 +318,13 @@ Po1         10,20
 
 ---
 
-## 7. Análisis de tráfico (Wireshark)
+## 8. Análisis de tráfico (Wireshark)
 
 Captura: [`evidencias/captura-trunk-gi0-1.pcap`](evidencias/captura-trunk-gi0-1.pcap) (9 KB, 100 frames, 70 s), tomada en el enlace **Gi0/1 ↔ Gi0/1** con los dos miembros agregados. Analizada con `tshark -r`.
 
 | Protocolo | Frames | Observación |
 |-----------|-------:|-------------|
-| STP (RSTP) | 72 | BPDU cada 2 s para VLAN 10 y 20, `Root = 24576/10` y `24576/20` (SW-CORE-01), `Port = 0x8041` (puerto 65 = Port-channel1) |
+| STP (RSTP) | 72 | BPDU cada 2 s para VLAN 10 y 20, `Root = 24576/10` y `24576/20` (SW-CORE-01, prioridad de la Práctica A), `Port = 0x8041` (puerto 65 = Port-channel1) |
 | LOOP | 14 | Keepalives de Ethernet de IOS |
 | DTP | 6 | Los trunks siguen enviando DTP |
 | LACP | 6 | Una LACPDU por extremo cada ~26–27 s |
@@ -279,21 +348,22 @@ Actor State: 0x3d, LACP Activity, Aggregation, Synchronization, Collecting, Dist
 
 ---
 
-## 8. Lecciones aprendidas
+## 9. Lecciones aprendidas
 
 - **El mapeo de interfaces de GNS3 no coincide con IOS:** GNS3 muestra `Ethernet0`–`Ethernet7` y vIOS-L2 usa `Gi0/0`–`Gi0/3` y `Gi1/0`–`Gi1/3`. Hubo que corregir la configuración inicial por esta diferencia. Quedaron restos de trunk en Gi1/0 y Gi1/3 de SW-CORE-01 (apagados).
 - **`no shutdown` en un Port-channel reactiva todos sus miembros:** rebotar Po1 "arreglaba" la conectividad, pero devolvía a `(P)` el puerto apagado a propósito.
 - **El estado `(P)`/`(D)` no garantiza el reenvío:** solo Wireshark demostró que el tráfico seguía saliendo por el miembro caído. Un failover se valida con tráfico real, no solo con comandos `show`.
 - **El emulador tiene límites:** el defecto se reprodujo tras rebotar el miembro superviviente, tras guardar la configuración y tras reiniciar. Las pruebas de failover de EtherChannel en vIOS-L2 sobre GNS3 no son fiables.
+- **Una falla puede no cortar el tráfico (Práctica B):** el root bridge movido a SW-ACCESO-01 no producía ningún síntoma de conectividad. Solo apareció al comparar el estado con el diseño.
+- **Un empate no es una corrección:** igualar la prioridad de SW-CORE-01 a la del switch intruso devolvió el root, pero dejaba la elección en manos de la MAC. La corrección real fue quitar la falla y dejar un root secundario explícito.
+- **Leer toda la salida antes de concluir:** el diagnóstico inicial decía que el root solo fallaba en la VLAN 10, pero `show spanning-tree summary` mostraba que fallaba en las dos.
 
 ---
 
-## 9. Pendientes
+## 10. Pendientes
 
 - [ ] `evidencias/topologia.png` (GNS3 → *File > Save screenshot*).
-- [ ] Salida capturada de la línea base con ambos miembros en `(P)` y ping funcionando.
-- [ ] Captura del enlace Gi0/3 con el tráfico de prueba durante el failover.
-- [ ] Práctica B (Break-Fix).
+- [ ] Captura del enlace Gi0/3 con el tráfico de prueba durante el failover (opcional).
 
 ---
 

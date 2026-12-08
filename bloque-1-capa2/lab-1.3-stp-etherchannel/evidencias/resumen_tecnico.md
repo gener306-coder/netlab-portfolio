@@ -1,6 +1,6 @@
 # Resumen técnico — Lab 1.3: STP y EtherChannel
 
-> Volcado de **hechos crudos** para que Antigravity redacte el `README.md` y el Post-Mortem.
+> Volcado de **hechos crudos** para redactar el `README.md` y los Post-Mortem.
 > No es documentación final. Cada dato indica su fuente:
 > - **[C]** capturado por Claude Code en solo lectura (salida literal en [`auditoria.log`](auditoria.log) o en la sesión de auditoría del 2026-12-07).
 > - **[E]** reportado por el estudiante (no verificado por Claude Code).
@@ -65,7 +65,7 @@ Verificaciones del estado actual (2026-12-07 15:58, ver `auditoria.log`) [C]:
 - `show spanning-tree`: Po1 es puerto `Desg FWD` en SW-CORE-01 y `Root FWD` (cost 4) en SW-ACCESO-01. Gi0/0 y Gi0/2 aparecen como `Edge` (PortFast).
 - Con dos enlaces físicos agregados en Po1, STP ve un único enlace lógico: no hay puertos bloqueados.
 
-Línea base con Gi0/1 y Gi0/3 en `(P)`: el ping PC1 → PC2 funcionaba sin problemas [E]. **[PENDIENTE]** No hay salida capturada de esa línea base en `auditoria.log`.
+Línea base con Gi0/1 y Gi0/3 en `(P)`: el ping PC1 → PC2 funcionaba sin problemas [E]. Confirmada después [C] en el bloque "Línea base restaurada" de `auditoria.log` (2026-12-07 16:36): Gi0/3 de SW-CORE-01 reactivado en el `running-config` por Claude Code antes de la Práctica B, ambos miembros en `(P)` y pings PC1↔PC2 y PC3↔PC4 3/3 en los cuatro sentidos.
 
 ### Observaciones de configuración [C]
 - **Restos en SW-CORE-01:** Gi1/0 y Gi1/3 tienen `switchport trunk encapsulation dot1q`, `switchport trunk allowed vlan 10,20` y `switchport mode trunk`, aunque están en `shutdown` y fuera del channel-group. Proceden de la corrección del mapeo de interfaces. No afectan al funcionamiento.
@@ -149,7 +149,48 @@ SW-ACCESO-01#  10  0050.7966.6800 (PC1)  DYNAMIC  Gi0/3   ← Gi0/3 suspendido
 
 ## 5. Práctica B — Reto Difícil / Break-Fix
 
-**[PENDIENTE]** Todavía no se han inyectado fallas para este lab.
+### 5.1 Diseño del reto
+- Ticket *Break-Fix* con 3 fallas de configuración inyectadas por Claude Code por Telnet el 2026-12-07, después de restaurar la línea base [C].
+- **Restricción por el defecto de vIOS-L2 (sección 4):** ninguna falla toca los miembros del bundle. Reglas del ticket: no reiniciar, no restaurar el `startup-config`, no hacer `shutdown` en Po1 ni en sus miembros.
+- Las fallas no se guardaron en el `startup-config`.
+
+### 5.2 Fallas inyectadas [C]
+
+| # | Equipo | Comando inyectado | Síntoma |
+|---|--------|-------------------|---------|
+| F1 | SW-ACCESO-01 | `interface Port-channel1` → `switchport trunk allowed vlan 10` | VLAN 20 sin paso entre pisos |
+| F2 | SW-CORE-01 | `interface GigabitEthernet0/0` → `switchport access vlan 100` | PC1 aislado |
+| F3 | SW-ACCESO-01 | `spanning-tree vlan 10,20 priority 4096` | Sin corte de tráfico; SW-ACCESO-01 pasa a root de VLAN 10 y 20 |
+
+Verificación tras la inyección [C, en la sesión, no registrada en `auditoria.log`]:
+- Po1 `(SU)` con Gi0/1 y Gi0/3 en `(P)` en los dos switches (bundle intacto).
+- Pings PC1→PC2, PC2→PC1, PC3→PC4 y PC4→PC3: `host (...) not reachable` en los cuatro.
+- SW-ACCESO-01 → `Root bridge for: VLAN0010, VLAN0020`.
+
+### 5.3 Diagnóstico del estudiante [E]
+1. "En SW-ACCESO-01, en `show interfaces trunk`, solo tiene la VLAN 10, falta la 20." → F1.
+2. "SW-CORE-01 no es primary root en VLAN 10, solo en la 20." → F3, con descripción inexacta (ver 5.4).
+3. "Faltaba asignar la VLAN 10 al puerto Gi0/0 en SW-CORE-01." → F2.
+
+### 5.4 Auditorías de cierre [C] (`auditoria.log`)
+- **Primera (22:22):**
+  - F1 y F2 corregidas: Po1 `10,20` en los dos lados, `10 VENTAS active Gi0/0` en SW-CORE-01, pings 3/3 en los cuatro sentidos.
+  - F3 sigue activa: SW-CORE-01 `Root bridge for: none` en **ambas** VLAN, Root ID `4106`/`4116` frente a su Bridge ID `24586`/`24596`. SW-ACCESO-01 conserva `spanning-tree vlan 10,20 priority 4096`.
+- **Segunda (22:32):**
+  - SW-CORE-01 pasa a `spanning-tree vlan 10,20 priority 4096` y es root de las dos VLAN.
+  - SW-ACCESO-01 sigue en `4096`: empate de prioridad, y el root se decide por la MAC más baja (SW-CORE-01 `0c9d.4ef2.0000`).
+  - Criterio funcional cumplido, pero el diseño no es determinista. Se devolvió al estudiante.
+- **Final (22:55):**
+  - SW-CORE-01 `priority 4096` (root, Bridge ID `4106`/`4116`).
+  - SW-ACCESO-01 `priority 8192` (Bridge ID `8202`/`8212`), `Root bridge for: none`.
+  - Po1 `(SU)` con los dos miembros en `(P)`, trunk `10,20` en los dos lados, Gi0/0 en VLAN 10 y Gi0/2 en VLAN 20 en ambos switches, pings 3/3 en los cuatro sentidos.
+
+### 5.5 Estado final guardado [C]
+- `show startup-config` coincide con la auditoría final en los dos switches.
+- Exportación final a `configs/` a las 23:01. Cambios respecto a la exportación de la Práctica A:
+  - SW-CORE-01: `priority 24576` → `4096`; `switchport mode access` añadido en Gi0/0; Gi0/3 sin `shutdown`.
+  - SW-ACCESO-01: `spanning-tree vlan 10,20 priority 8192` añadido.
+- Resultado: root primario SW-CORE-01 (4096) y root secundario SW-ACCESO-01 (8192).
 
 ---
 
@@ -158,6 +199,6 @@ SW-ACCESO-01#  10  0050.7966.6800 (PC1)  DYNAMIC  Gi0/3   ← Gi0/3 suspendido
 - [ ] `evidencias/topologia.png` (GNS3 → *File > Save screenshot*).
 - [x] Captura de Wireshark publicable: `captura-trunk-gi0-1.pcap` (9 KB). El original `lacp.pcapng` sigue ignorado por Git.
 - [ ] Captura PNG o `.pcap` del enlace Gi0/3 con el tráfico de prueba (H4).
-- [ ] Salida de la línea base con ambos miembros en `(P)` y ping funcionando.
+- [x] Salida de la línea base con ambos miembros en `(P)` y ping funcionando (`auditoria.log`, 16:36).
 - [ ] Lecciones aprendidas del estudiante (en sus palabras).
 - [ ] Decisión del estudiante sobre los restos de configuración en Gi1/0 y Gi1/3 de SW-CORE-01 y el modo DTP de los puertos de acceso (si los corrige antes de publicar, repetir el `export`).
