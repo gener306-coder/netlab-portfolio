@@ -27,7 +27,9 @@ Competencias validadas:
 
 ## 2. Topología
 
-> Captura visual de GNS3 pendiente (`evidencias/topologia.png`).
+![Topología del Lab 1.3 en GNS3](evidencias/topologia.png)
+
+> En GNS3 los puertos aparecen como `e0`–`e3`; su equivalencia con `Gi0/x` está en la tabla de cableado.
 
 ```mermaid
 graph LR
@@ -320,6 +322,8 @@ Po1         10,20
 
 ## 8. Análisis de tráfico (Wireshark)
 
+### 8.1 Enlace Gi0/1 (Práctica A)
+
 Captura: [`evidencias/captura-trunk-gi0-1.pcap`](evidencias/captura-trunk-gi0-1.pcap) (9 KB, 100 frames, 70 s), tomada en el enlace **Gi0/1 ↔ Gi0/1** con los dos miembros agregados. Analizada con `tshark -r`.
 
 | Protocolo | Frames | Observación |
@@ -346,6 +350,26 @@ Actor State: 0x3d, LACP Activity, Aggregation, Synchronization, Collecting, Dist
 - **Plano de datos:** no transporta ni un solo frame ICMP o ARP. Coincide con lo observado en la captura del enlace Gi0/3, donde circulaba todo el tráfico de prueba.
 - **Timeout:** el bit *LACP Timeout* en `Long Timeout` y el intervalo de ~30 s entre LACPDU explican por qué el extremo remoto tarda tanto en detectar un miembro caído cuando GNS3 no propaga la pérdida de enlace.
 
+### 8.2 Enlace Gi0/3 (estado final, tras la Práctica B)
+
+Captura: [`evidencias/captura-trunk-gi0-3.pcap`](evidencias/captura-trunk-gi0-3.pcap) (4 KB, 33 frames, 12 s, 2026-12-07 23:10). CDP confirma el enlace: `SW-CORE-01 / GigabitEthernet0/3`. Los dos miembros estaban activos durante la captura.
+
+| Protocolo | Frames | Observación |
+|-----------|-------:|-------------|
+| ICMP (802.1Q, VLAN 10) | 26 | 13 *Echo request* PC1 → PC2 y 13 *Echo reply* PC2 → PC1 (seq 11–23), todos respondidos |
+| LACP | 2 | Una LACPDU por extremo, `Actor State 0x3d`, `Actor Port 4` |
+| DTP / LOOP / CDP | 2 / 2 / 1 | Control de capa 2 |
+
+```text
+192.168.10.11 → 192.168.10.12 ICMP 102 Echo (ping) request  id=0x5691, seq=11/2816, ttl=64
+192.168.10.12 → 192.168.10.11 ICMP 102 Echo (ping) reply    id=0x5691, seq=11/2816, ttl=64 (request in 1)
+```
+
+**Interpretación:**
+- **Los dos sentidos del flujo PC1 ↔ PC2 cruzan por este miembro:** las tramas van etiquetadas con la VLAN 10, como corresponde a un trunk 802.1Q.
+- **Que un flujo use un solo miembro es lo normal en EtherChannel** [T]: con el balanceo activo (`src-dst-ip`), cada par de IP se asigna siempre al mismo miembro. Lo anómalo de la Práctica A no era que el tráfico fuera por Gi0/3, sino que **siguiera ahí con Gi0/3 apagado**.
+- Esta captura muestra el estado sano. **No reproduce el failover**, que en vIOS-L2 no es fiable (sección 5).
+
 ---
 
 ## 9. Lecciones aprendidas
@@ -362,8 +386,7 @@ Actor State: 0x3d, LACP Activity, Aggregation, Synchronization, Collecting, Dist
 
 ## 10. Pendientes
 
-- [ ] `evidencias/topologia.png` (GNS3 → *File > Save screenshot*).
-- [ ] Captura del enlace Gi0/3 con el tráfico de prueba durante el failover (opcional).
+Ninguno. No se incluye una captura del enlace Gi0/3 durante el failover: el defecto de vIOS-L2 impide reproducirlo de forma fiable.
 
 ---
 

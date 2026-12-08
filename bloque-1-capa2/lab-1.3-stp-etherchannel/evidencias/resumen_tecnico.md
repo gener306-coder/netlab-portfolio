@@ -196,9 +196,13 @@ Verificación tras la inyección [C, en la sesión, no registrada en `auditoria.
 
 ## 6. Evidencias pendientes para el README
 
-- [ ] `evidencias/topologia.png` (GNS3 → *File > Save screenshot*).
+- [x] `evidencias/topologia.png`: aportada por el estudiante (2026-12-07 23:08).
 - [x] Captura de Wireshark publicable: `captura-trunk-gi0-1.pcap` (9 KB). El original `lacp.pcapng` sigue ignorado por Git.
-- [ ] Captura PNG o `.pcap` del enlace Gi0/3 con el tráfico de prueba (H4).
+- [x] `captura-trunk-gi0-3.pcap` (4 KB, convertida desde `3.pcapng`, que sigue ignorado). Es del **estado sano final** (23:10, ambos miembros activos), no del failover [C]:
+  - CDP: `SW-CORE-01 / GigabitEthernet0/3`.
+  - 26 ICMP en VLAN 10: 13 *request* PC1→PC2 y 13 *reply*, seq 11–23.
+  - 2 LACPDU con `0x3d`, más DTP, LOOP y CDP.
+  - No hay captura de Gi0/3 durante el failover (H4 sigue siendo [E]).
 - [x] Salida de la línea base con ambos miembros en `(P)` y ping funcionando (`auditoria.log`, 16:36).
 - [ ] Lecciones aprendidas del estudiante (en sus palabras).
 - [ ] Decisión del estudiante sobre los restos de configuración en Gi1/0 y Gi1/3 de SW-CORE-01 y el modo DTP de los puertos de acceso (si los corrige antes de publicar, repetir el `export`).
