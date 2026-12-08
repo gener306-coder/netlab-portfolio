@@ -55,7 +55,7 @@ Cada laboratorio incluye topología, plan de direccionamiento, configuraciones p
 |-----|------|---------|:------:|
 | [1.1](bloque-1-capa2/lab-1.1-vlans-basicas.md) | VLANs básicas y aislamiento L2 | Cisco vIOS-L2 + 4 VPCS | ✅ Completado |
 | [1.2](bloque-1-capa2/lab-1.2-trunks/README.md) | Enlaces trunk y etiquetado IEEE 802.1Q · [spec](bloque-1-capa2/lab-1.2-trunks/spec.md) | 2× Cisco vIOS-L2 + 4 VPCS | ✅ Completado |
-| [1.3](bloque-1-capa2/lab-1.3-stp-etherchannel/README.md) | Rapid-PVST+ y EtherChannel LACP · Post-Mortem de failover en vIOS-L2 | 2× Cisco vIOS-L2 + 4 VPCS | 🔄 Práctica A completada · Práctica B pendiente |
+| [1.3](bloque-1-capa2/lab-1.3-stp-etherchannel/README.md) | Rapid-PVST+ y EtherChannel LACP · Post-Mortem de failover en vIOS-L2 · Break-Fix de trunk, VLAN y root bridge | 2× Cisco vIOS-L2 + 4 VPCS | ✅ Completado |
 
 ## Stack tecnológico
 

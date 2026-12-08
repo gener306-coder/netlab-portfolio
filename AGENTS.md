@@ -103,11 +103,11 @@ El estudiante aprende haciendo. Ningún agente sustituye el trabajo de configura
 
 ```bash
 python3 tools/gns3_lab.py list                                  # proyectos y templates
-python3 tools/gns3_lab.py deploy bloque-1-capa2/lab-1.3-stp/topologia.json
+python3 tools/gns3_lab.py deploy bloque-1-capa2/lab-1.3-stp-etherchannel/topologia.json
 python3 tools/gns3_lab.py start-all <proyecto>
 python3 tools/gns3_lab.py status <proyecto>
 python3 tools/gns3_lab.py run-readonly <proyecto> <nodo> "show spanning-tree"
-python3 tools/gns3_lab.py export <proyecto> bloque-1-capa2/lab-1.3-stp
+python3 tools/gns3_lab.py export <proyecto> bloque-1-capa2/lab-1.3-stp-etherchannel
 python3 tools/gns3_lab.py stop-all <proyecto>                   # antes de abrir Antigravity
 ```
 
@@ -158,7 +158,7 @@ bloque-X-<tema>/
 | Bloque | Tema | Estado |
 |:------:|------|--------|
 | 0 | Infraestructura (KVM/QEMU, GNS3, Wireshark, CHR, vIOS-L2) | ✅ Completado |
-| 1 | Capa 2 y Switching | 🔄 Labs 1.1 y 1.2 completados · próximo: **Lab 1.3 (STP y EtherChannel)** |
+| 1 | Capa 2 y Switching | 🔄 Labs 1.1, 1.2 y 1.3 completados. Nota: en vIOS-L2 no se prueba el failover de miembros de EtherChannel (defecto documentado en el Lab 1.3) |
 | 2 | Capa 3 y Routing | ⏳ Pendiente |
 | 3 | Servicios y Seguridad | ⏳ Pendiente |
 | 4 | Interoperabilidad Multi-Vendor | ⏳ Pendiente |
