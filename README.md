@@ -11,7 +11,7 @@ Cada laboratorio incluye topología, plan de direccionamiento, configuraciones p
 | Bloque | Tema | Contenido | Estado |
 |:------:|------|-----------|:------:|
 | 0 | [Infraestructura](bloque-0-infraestructura/README.md) | KVM/QEMU, GNS3 nativo, Wireshark, MikroTik CHR, Cisco vIOS-L2 | ✅ Completado |
-| 1 | Capa 2 y Switching | Subnetting, VLANs, 802.1Q, STP, EtherChannel | 🔄 En progreso |
+| 1 | Capa 2 y Switching | Subnetting, VLANs, 802.1Q, STP, EtherChannel | ✅ Completado |
 | 2 | Capa 3 y Routing | Estático, Router-on-a-Stick, OSPF, BGP (intro) | ⏳ Pendiente |
 | 3 | Servicios y Seguridad | DHCP, DNS, NAT/PAT, ACLs, SSH, Hardening | ⏳ Pendiente |
 | 4 | Interoperabilidad Multi-Vendor | Cisco + MikroTik + Linux | ⏳ Pendiente |

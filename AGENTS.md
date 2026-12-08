@@ -158,8 +158,8 @@ bloque-X-<tema>/
 | Bloque | Tema | Estado |
 |:------:|------|--------|
 | 0 | Infraestructura (KVM/QEMU, GNS3, Wireshark, CHR, vIOS-L2) | ✅ Completado |
-| 1 | Capa 2 y Switching | 🔄 Labs 1.1, 1.2 y 1.3 completados. Nota: en vIOS-L2 no se prueba el failover de miembros de EtherChannel (defecto documentado en el Lab 1.3) |
-| 2 | Capa 3 y Routing | ⏳ Pendiente |
+| 1 | Capa 2 y Switching | ✅ Completado (Labs 1.1, 1.2 y 1.3). Nota: en vIOS-L2 no se prueba el failover de miembros de EtherChannel (defecto documentado en el Lab 1.3) |
+| 2 | Capa 3 y Routing | ⏳ Pendiente · **siguiente bloque** |
 | 3 | Servicios y Seguridad | ⏳ Pendiente |
 | 4 | Interoperabilidad Multi-Vendor | ⏳ Pendiente |
 | 5 | NetDevOps y Automatización | ⏳ Pendiente |
